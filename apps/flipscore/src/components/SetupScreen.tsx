@@ -94,22 +94,24 @@ export function SetupScreen({
 
   return (
     <div className="min-h-dvh bg-retro-dots flex flex-col">
-      <main className="w-full max-w-md mx-auto flex-1 px-4 safe-pt pb-8 flex flex-col gap-6">
+      <main className="w-full max-w-md mx-auto flex-1 px-4 safe-pt pb-2 sm:pb-6 flex flex-col gap-3.5 sm:gap-5">
         {/* Retro Brand Header */}
-        <header className="text-center pt-4 pb-1">
-          <div className="inline-flex items-center gap-2 bg-[#0D9488] text-white px-5 py-2 rounded-2xl border-2 border-[#115E59] retro-shadow -rotate-1">
-            <span className="text-3xl font-black tracking-wider">FLIP</span>
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FACC15] text-[#C2410C] text-3xl font-black border-2 border-[#A16207]">
+        <header className="text-center pt-1.5 sm:pt-4">
+          <div className="inline-flex items-center gap-2 bg-[#0D9488] text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-2xl border-2 border-[#115E59] retro-shadow -rotate-1">
+            <span className="text-2xl sm:text-3xl font-black tracking-wider">
+              FLIP
+            </span>
+            <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FACC15] text-[#C2410C] text-2xl sm:text-3xl font-black border-2 border-[#A16207]">
               7
             </span>
           </div>
-          <p className="mt-3 text-sm font-semibold text-[#0F766E]">
+          <p className="mt-2 sm:mt-3 text-xs sm:text-sm font-semibold text-[#0F766E]">
             FlipScore · Der schnelle Punkte-Tracker
           </p>
           <button
             type="button"
             onClick={() => setShowBoard(true)}
-            className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#134E4A] hover:bg-[#FEFCE8] active:translate-y-0.5 transition"
+            className="mt-2 sm:mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#134E4A] hover:bg-[#FEFCE8] active:translate-y-0.5 transition"
           >
             <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
             Family Board
@@ -121,9 +123,12 @@ export function SetupScreen({
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3 sm:gap-5 flex-1"
+        >
           {/* Player Names Card */}
-          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-4 flex flex-col gap-3">
+          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-[#134E4A]">
                 Spieler ({names.filter((n) => n.trim()).length}/8)
@@ -202,7 +207,7 @@ export function SetupScreen({
           </section>
 
           {/* Target Score Card */}
-          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-4 flex flex-col gap-3">
+          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-[#F97316]" />
               <h2 className="text-base font-extrabold text-[#134E4A]">
@@ -250,15 +255,15 @@ export function SetupScreen({
             </div>
           </section>
 
-          <div className="mt-auto pt-2 safe-pb">
+          <div className="mt-auto pt-1 sm:pt-2 safe-pb">
             <button
               type="submit"
-              className="w-full h-14 rounded-2xl bg-[#F97316] hover:bg-[#EA580C] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-lg flex items-center justify-center gap-2 transition"
+              className="w-full h-13 sm:h-14 rounded-2xl bg-[#F97316] hover:bg-[#EA580C] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-lg flex items-center justify-center gap-2 transition"
             >
               <Play className="w-5 h-5 fill-current" />
               Spiel starten
             </button>
-            <p className="mt-2.5 text-center text-[11px] font-semibold text-[#0F766E]/70 flex items-center justify-center gap-1">
+            <p className="mt-2 text-center text-[11px] font-semibold text-[#0F766E]/70 flex items-center justify-center gap-1">
               <Sparkles className="w-3 h-3 text-[#EAB308]" />
               Alles wird automatisch auf deinem Gerät gespeichert
             </p>

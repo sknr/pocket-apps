@@ -15,13 +15,28 @@
 
   html,
   body {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
     background-color: var(--flip-bg);
     color: var(--flip-ink);
     font-family:
       ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", system-ui,
       -apple-system, sans-serif;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: none;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    width: 100%;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
