@@ -12,9 +12,9 @@ function shortHash(input: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
-function flip7ServiceWorkerPlugin(): Plugin {
+function flipscoreServiceWorkerPlugin(): Plugin {
   return {
-    name: 'flip7-service-worker',
+    name: 'flipscore-service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
       const staticFiles = [
@@ -31,7 +31,7 @@ function flip7ServiceWorkerPlugin(): Plugin {
       const precacheUrls = Array.from(
         new Set([...staticFiles, ...bundledFiles])
       );
-      const cacheName = `flip7-tracker-${shortHash(precacheUrls.join('|'))}`;
+      const cacheName = `flipscore-${shortHash(precacheUrls.join('|'))}`;
 
       const swSource = `const CACHE_NAME = '${cacheName}';
 const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
@@ -52,7 +52,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('flip7-tracker-') && key !== CACHE_NAME)
+            .filter((key) => key.startsWith('flipscore-') && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
@@ -99,7 +99,8 @@ self.addEventListener('fetch', (event) => {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), flip7ServiceWorkerPlugin()],
+  base: './',
+  plugins: [react(), tailwindcss(), flipscoreServiceWorkerPlugin()],
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

@@ -1,15 +1,16 @@
 {
-  "name": "Flip 7 Punkte-Tracker",
-  "short_name": "Flip 7",
+  "name": "FlipScore",
+  "short_name": "FlipScore",
   "description": "Simpler, hübscher Mobile-First Punkte-Tracker für Flip 7",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFF8EB",
   "theme_color": "#0D9488",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

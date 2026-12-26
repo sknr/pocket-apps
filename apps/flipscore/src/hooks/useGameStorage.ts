@@ -6,7 +6,7 @@ import {
   isValidGameState,
 } from '../domain/gameReducer';
 
-const STORAGE_KEY = 'flip7-tracker:v1';
+const STORAGE_KEY = 'flipscore:v1';
 
 function loadGameState(): GameState {
   try {

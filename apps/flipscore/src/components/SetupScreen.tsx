@@ -92,7 +92,7 @@ export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
             </span>
           </div>
           <p className="mt-3 text-sm font-semibold text-[#0F766E]">
-            Der schnelle Karten-Punkte-Tracker
+            FlipScore · Der schnelle Punkte-Tracker
           </p>
         </header>
 
