@@ -9,6 +9,7 @@ import {
   createEmptyRoundEntry,
 } from '../domain/scoring';
 import type { Player } from '../domain/gameReducer';
+import { FlipCardButton } from './FlipCardButton';
 
 interface CardPickerSheetProps {
   player: Player;
@@ -232,21 +233,13 @@ export function CardPickerSheet({
                 const selected = entry.numberCards.includes(num);
                 const disabled = !selected && atFlip7Limit && !entry.isBust;
                 return (
-                  <button
+                  <FlipCardButton
                     key={num}
-                    type="button"
+                    value={num}
+                    selected={selected}
                     disabled={disabled}
                     onClick={() => toggleNumberCard(num)}
-                    className={`h-12 rounded-xl border-2 font-black text-lg tabular-nums transition active:translate-y-0.5 ${
-                      selected
-                        ? 'bg-[#0D9488] text-white border-[#115E59] retro-shadow-sm'
-                        : disabled
-                          ? 'bg-[#E5E7EB]/60 text-[#9CA3AF] border-[#D1D5DB] cursor-not-allowed'
-                          : 'bg-white text-[#134E4A] border-[#115E59]/35 hover:border-[#0D9488]'
-                    }`}
-                  >
-                    {num}
-                  </button>
+                  />
                 );
               })}
 
@@ -254,9 +247,9 @@ export function CardPickerSheet({
               <button
                 type="button"
                 onClick={toggleBust}
-                className={`col-span-2 h-12 rounded-xl border-2 font-black text-sm flex items-center justify-center gap-1.5 transition active:translate-y-0.5 ${
+                className={`col-span-2 h-[4.25rem] rounded-xl border-2 font-black text-sm flex items-center justify-center gap-1.5 transition active:translate-y-0.5 ${
                   entry.isBust
-                    ? 'bg-[#DC2626] text-white border-[#991B1B] shadow-[0_2px_0_#7F1D1D]'
+                    ? 'bg-[#DC2626] text-white border-[#991B1B] shadow-[0_3px_0_#7F1D1D]'
                     : 'bg-[#FFF1F2] text-[#BE123C] border-[#FB7185] hover:bg-[#FFE4E6]'
                 }`}
               >

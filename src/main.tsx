@@ -13,3 +13,11 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>
 );
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Service worker registration failed (e.g. non-HTTPS origin)
+    });
+  });
+}
