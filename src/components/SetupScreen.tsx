@@ -1,0 +1,245 @@
+import { useState, type FormEvent } from 'react';
+import { Play, Plus, Sparkles, Target, X } from 'lucide-react';
+import { DEFAULT_TARGET_SCORE, PLAYER_COLORS } from '../domain/scoring';
+
+interface SetupScreenProps {
+  savedNames: string[];
+  onStartGame: (names: string[], targetScore: number) => void;
+}
+
+const TARGET_PRESETS = [100, 150, 200, 300] as const;
+
+export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
+  const [names, setNames] = useState<string[]>(() =>
+    savedNames.length >= 2 ? savedNames.slice(0, 4) : ['', '']
+  );
+  const [targetScore, setTargetScore] = useState<number>(DEFAULT_TARGET_SCORE);
+  const [customInput, setCustomInput] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const normalizedExisting = new Set(
+    names.map((n) => n.trim().toLowerCase()).filter(Boolean)
+  );
+
+  const availableSavedNames = savedNames.filter(
+    (name) => !normalizedExisting.has(name.trim().toLowerCase())
+  );
+
+  function updateName(index: number, value: string) {
+    setError(null);
+    setNames((prev) => prev.map((item, idx) => (idx === index ? value : item)));
+  }
+
+  function addPlayerSlot(initialName = '') {
+    setError(null);
+    if (names.length >= 8) return;
+    const emptyIdx = names.findIndex((n) => !n.trim());
+    if (initialName && emptyIdx !== -1) {
+      updateName(emptyIdx, initialName);
+      return;
+    }
+    setNames((prev) => [...prev, initialName]);
+  }
+
+  function removePlayerSlot(index: number) {
+    setError(null);
+    if (names.length <= 2) {
+      updateName(index, '');
+      return;
+    }
+    setNames((prev) => prev.filter((_, idx) => idx !== index));
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const cleaned = names.map((n) => n.trim()).filter(Boolean);
+
+    if (cleaned.length < 2) {
+      setError('Bitte gib mindestens 2 Spielernamen ein.');
+      return;
+    }
+
+    const seen = new Set<string>();
+    for (const name of cleaned) {
+      const key = name.toLowerCase();
+      if (seen.has(key)) {
+        setError(`Der Name „${name}“ kommt doppelt vor.`);
+        return;
+      }
+      seen.add(key);
+    }
+
+    onStartGame(cleaned, targetScore);
+  }
+
+  function handleCustomTarget(value: string) {
+    setCustomInput(value);
+    const parsed = parseInt(value, 10);
+    if (Number.isFinite(parsed) && parsed >= 20 && parsed <= 999) {
+      setTargetScore(parsed);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh bg-retro-dots flex flex-col">
+      <main className="w-full max-w-md mx-auto flex-1 px-4 safe-pt pb-8 flex flex-col gap-6">
+        {/* Retro Brand Header */}
+        <header className="text-center pt-4 pb-1">
+          <div className="inline-flex items-center gap-2 bg-[#0D9488] text-white px-5 py-2 rounded-2xl border-2 border-[#115E59] retro-shadow -rotate-1">
+            <span className="text-3xl font-black tracking-wider">FLIP</span>
+            <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FACC15] text-[#C2410C] text-3xl font-black border-2 border-[#A16207]">
+              7
+            </span>
+          </div>
+          <p className="mt-3 text-sm font-semibold text-[#0F766E]">
+            Der schnelle Karten-Punkte-Tracker
+          </p>
+        </header>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
+          {/* Player Names Card */}
+          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-[#134E4A]">
+                Spieler ({names.filter((n) => n.trim()).length}/8)
+              </h2>
+              {names.length < 8 && (
+                <button
+                  type="button"
+                  onClick={() => addPlayerSlot()}
+                  className="inline-flex items-center gap-1 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-[#CCFBF1] text-[#0F766E] border-2 border-[#0D9488] hover:bg-[#99F6E4] active:translate-y-0.5 transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Spieler
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {names.map((name, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span
+                    className="w-9 h-9 shrink-0 rounded-xl border-2 border-[#115E59] flex items-center justify-center text-white font-black text-sm shadow-xs"
+                    style={{
+                      backgroundColor:
+                        PLAYER_COLORS[idx % PLAYER_COLORS.length],
+                    }}
+                  >
+                    {name.trim() ? name.trim()[0].toUpperCase() : idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => updateName(idx, e.target.value)}
+                    placeholder={`Spieler ${idx + 1}`}
+                    maxLength={18}
+                    className="flex-1 h-11 px-3.5 rounded-xl bg-[#FFF8EB] border-2 border-[#0D9488]/40 focus:border-[#0D9488] focus:bg-white focus:outline-none text-base font-bold text-[#134E4A] placeholder:text-[#0F766E]/40 transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePlayerSlot(idx)}
+                    aria-label={`Spieler ${idx + 1} entfernen`}
+                    className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-[#0F766E]/60 hover:text-[#DC2626] hover:bg-[#FEE2E2] transition"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Saved Names Quick Picks */}
+            {availableSavedNames.length > 0 && names.length < 8 && (
+              <div className="pt-2 border-t-2 border-dashed border-[#0D9488]/20">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]/70 mb-2">
+                  Zuletzt gespielt
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableSavedNames.map((saved) => (
+                    <button
+                      key={saved}
+                      type="button"
+                      onClick={() => addPlayerSlot(saved)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF9C3] border-2 border-[#EAB308] text-xs font-extrabold text-[#854D0E] active:scale-95 transition"
+                    >
+                      <Plus className="w-3 h-3" />
+                      {saved}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <p className="text-xs font-bold text-[#B91C1C] bg-[#FEE2E2] border-2 border-[#F87171] rounded-xl px-3 py-2">
+                {error}
+              </p>
+            )}
+          </section>
+
+          {/* Target Score Card */}
+          <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-4 flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-[#F97316]" />
+              <h2 className="text-base font-extrabold text-[#134E4A]">
+                Zielpunktzahl
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {TARGET_PRESETS.map((preset) => {
+                const active = targetScore === preset && !customInput;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setTargetScore(preset);
+                      setCustomInput('');
+                    }}
+                    className={`h-11 rounded-xl border-2 font-black text-sm tabular-nums transition ${
+                      active
+                        ? 'bg-[#0D9488] text-white border-[#115E59] retro-shadow-sm'
+                        : 'bg-[#FFF8EB] text-[#0F766E] border-[#0D9488]/30 hover:border-[#0D9488]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#0F766E]/80">
+                Oder eigenes Ziel:
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={20}
+                max={999}
+                value={customInput}
+                onChange={(e) => handleCustomTarget(e.target.value)}
+                placeholder={String(targetScore)}
+                className="w-24 h-9 px-2.5 rounded-lg bg-[#FFF8EB] border-2 border-[#0D9488]/30 focus:border-[#0D9488] focus:outline-none text-sm font-black text-center tabular-nums"
+              />
+            </div>
+          </section>
+
+          <div className="mt-auto pt-2 safe-pb">
+            <button
+              type="submit"
+              className="w-full h-14 rounded-2xl bg-[#F97316] hover:bg-[#EA580C] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-lg flex items-center justify-center gap-2 transition"
+            >
+              <Play className="w-5 h-5 fill-current" />
+              Spiel starten
+            </button>
+            <p className="mt-2.5 text-center text-[11px] font-semibold text-[#0F766E]/70 flex items-center justify-center gap-1">
+              <Sparkles className="w-3 h-3 text-[#EAB308]" />
+              Alles wird automatisch auf deinem Gerät gespeichert
+            </p>
+          </div>
+        </form>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Flip 7 Punkte-Tracker",
+  "short_name": "Flip 7",
+  "description": "Simpler, hübscher Mobile-First Punkte-Tracker für Flip 7",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8EB",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

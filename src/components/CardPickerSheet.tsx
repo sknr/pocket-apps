@@ -1,0 +1,341 @@
+import { useState } from 'react';
+import { Check, RotateCcw, Skull, Sparkles, X } from 'lucide-react';
+import {
+  FLIP7_CARD_COUNT,
+  NUMBER_CARDS,
+  PLUS_MODIFIERS,
+  type RoundEntry,
+  calculateRoundScore,
+  createEmptyRoundEntry,
+} from '../domain/scoring';
+import type { Player } from '../domain/gameReducer';
+
+interface CardPickerSheetProps {
+  player: Player;
+  roundNumber: number;
+  initialEntry: RoundEntry | undefined;
+  isEditingHistory?: boolean;
+  onSave: (entry: RoundEntry) => void;
+  onClear?: () => void;
+  onClose: () => void;
+}
+
+export function CardPickerSheet({
+  player,
+  roundNumber,
+  initialEntry,
+  isEditingHistory = false,
+  onSave,
+  onClear,
+  onClose,
+}: CardPickerSheetProps) {
+  const [entry, setEntry] = useState<RoundEntry>(() =>
+    initialEntry
+      ? {
+          numberCards: [...initialEntry.numberCards],
+          plusModifiers: [...initialEntry.plusModifiers],
+          hasX2: initialEntry.hasX2,
+          isBust: initialEntry.isBust,
+        }
+      : createEmptyRoundEntry()
+  );
+
+  const breakdown = calculateRoundScore(entry);
+  const atFlip7Limit = entry.numberCards.length >= FLIP7_CARD_COUNT;
+
+  function toggleNumberCard(num: number) {
+    setEntry((prev) => {
+      const exists = prev.numberCards.includes(num);
+      if (exists) {
+        return {
+          ...prev,
+          isBust: false,
+          numberCards: prev.numberCards.filter((n) => n !== num),
+        };
+      }
+      if (prev.numberCards.length >= FLIP7_CARD_COUNT) {
+        return prev;
+      }
+      return {
+        ...prev,
+        isBust: false,
+        numberCards: [...prev.numberCards, num].sort((a, b) => a - b),
+      };
+    });
+  }
+
+  function togglePlusModifier(mod: number) {
+    setEntry((prev) => {
+      const exists = prev.plusModifiers.includes(mod);
+      return {
+        ...prev,
+        isBust: false,
+        plusModifiers: exists
+          ? prev.plusModifiers.filter((m) => m !== mod)
+          : [...prev.plusModifiers, mod].sort((a, b) => a - b),
+      };
+    });
+  }
+
+  function toggleX2() {
+    setEntry((prev) => ({
+      ...prev,
+      isBust: false,
+      hasX2: !prev.hasX2,
+    }));
+  }
+
+  function toggleBust() {
+    setEntry((prev) => ({
+      ...prev,
+      isBust: !prev.isBust,
+    }));
+  }
+
+  function handleReset() {
+    setEntry(createEmptyRoundEntry());
+  }
+
+  function handleSave() {
+    const isEmpty =
+      !entry.isBust &&
+      !entry.hasX2 &&
+      entry.numberCards.length === 0 &&
+      entry.plusModifiers.length === 0;
+
+    if (isEmpty && !isEditingHistory && onClear) {
+      onClear();
+      onClose();
+      return;
+    }
+
+    onSave(entry);
+    onClose();
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#134E4A]/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Punkte für ${player.name} in Runde ${roundNumber}`}
+        className="w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] animate-sheet-up flex flex-col max-h-[92dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Drag Handle */}
+        <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+          <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/30" />
+        </div>
+
+        {/* Sheet Header */}
+        <div className="px-4 pb-3 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className="w-9 h-9 rounded-xl border-2 border-[#115E59] flex items-center justify-center text-white font-black text-base shrink-0"
+              style={{ backgroundColor: player.color }}
+            >
+              {player.name[0]?.toUpperCase() ?? '?'}
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-black text-base text-[#134E4A] truncate leading-tight">
+                {player.name}
+              </h2>
+              <p className="text-[11px] font-bold text-[#0F766E]">
+                Runde {roundNumber}
+                {isEditingHistory ? ' · Korrektur' : ''}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Schließen"
+            className="w-9 h-9 rounded-xl bg-white border-2 border-[#115E59]/30 flex items-center justify-center text-[#134E4A] active:scale-95 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Live Total Banner */}
+        <div className="px-4 pb-3 shrink-0">
+          <div
+            className={`rounded-2xl border-2 px-4 py-2.5 flex items-center justify-between gap-3 transition ${
+              entry.isBust
+                ? 'bg-[#FEE2E2] border-[#DC2626]'
+                : breakdown.isFlip7
+                  ? 'bg-[#FACC15] border-[#A16207]'
+                  : 'bg-white border-[#115E59]'
+            }`}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                {breakdown.isFlip7 && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase bg-[#713F12] text-[#FEF08A] px-2 py-0.5 rounded-full animate-flip7-pulse">
+                    <Sparkles className="w-3 h-3" />
+                    Flip 7! +15
+                  </span>
+                )}
+                <span
+                  className={`text-[11px] font-bold ${
+                    entry.isBust
+                      ? 'text-[#B91C1C]'
+                      : breakdown.isFlip7
+                        ? 'text-[#713F12]'
+                        : 'text-[#0F766E]'
+                  }`}
+                >
+                  {entry.numberCards.length}/{FLIP7_CARD_COUNT} Zahlenkarten
+                </span>
+              </div>
+              <p
+                className={`text-xs font-extrabold truncate mt-0.5 tabular-nums ${
+                  entry.isBust
+                    ? 'text-[#991B1B]'
+                    : breakdown.isFlip7
+                      ? 'text-[#713F12]'
+                      : 'text-[#134E4A]/75'
+                }`}
+              >
+                {breakdown.formula}
+              </p>
+            </div>
+            <div
+              className={`text-4xl font-black tabular-nums leading-none ${
+                entry.isBust
+                  ? 'text-[#B91C1C]'
+                  : breakdown.isFlip7
+                    ? 'text-[#713F12]'
+                    : 'text-[#0D9488]'
+              }`}
+            >
+              {entry.isBust ? '0' : `+${breakdown.total}`}
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Card Area */}
+        <div className="px-4 pb-3 overflow-y-auto flex-1 flex flex-col gap-3.5">
+          {/* Number Cards 0-12 */}
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E] mb-1.5">
+              Zahlenkarten (0–12)
+            </p>
+            <div
+              className={`grid grid-cols-5 gap-2 transition-opacity ${
+                entry.isBust ? 'opacity-45' : 'opacity-100'
+              }`}
+            >
+              {NUMBER_CARDS.map((num) => {
+                const selected = entry.numberCards.includes(num);
+                const disabled = !selected && atFlip7Limit && !entry.isBust;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => toggleNumberCard(num)}
+                    className={`h-12 rounded-xl border-2 font-black text-lg tabular-nums transition active:translate-y-0.5 ${
+                      selected
+                        ? 'bg-[#0D9488] text-white border-[#115E59] retro-shadow-sm'
+                        : disabled
+                          ? 'bg-[#E5E7EB]/60 text-[#9CA3AF] border-[#D1D5DB] cursor-not-allowed'
+                          : 'bg-white text-[#134E4A] border-[#115E59]/35 hover:border-[#0D9488]'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                );
+              })}
+
+              {/* Bust Toggle placed right inside the 5x3 grid to keep layout super compact */}
+              <button
+                type="button"
+                onClick={toggleBust}
+                className={`col-span-2 h-12 rounded-xl border-2 font-black text-sm flex items-center justify-center gap-1.5 transition active:translate-y-0.5 ${
+                  entry.isBust
+                    ? 'bg-[#DC2626] text-white border-[#991B1B] shadow-[0_2px_0_#7F1D1D]'
+                    : 'bg-[#FFF1F2] text-[#BE123C] border-[#FB7185] hover:bg-[#FFE4E6]'
+                }`}
+              >
+                <Skull className="w-4 h-4" />
+                Bust (0)
+              </button>
+            </div>
+          </div>
+
+          {/* Modifier Cards */}
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E] mb-1.5">
+              Modifikatoren
+            </p>
+            <div
+              className={`grid grid-cols-6 gap-1.5 transition-opacity ${
+                entry.isBust ? 'opacity-45' : 'opacity-100'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={toggleX2}
+                className={`h-12 rounded-xl border-2 font-black text-base transition active:translate-y-0.5 ${
+                  entry.hasX2
+                    ? 'bg-[#F97316] text-white border-[#9A3412] shadow-[0_2px_0_#9A3412]'
+                    : 'bg-[#FFEDD5] text-[#C2410C] border-[#F97316]/60'
+                }`}
+              >
+                ×2
+              </button>
+              {PLUS_MODIFIERS.map((mod) => {
+                const selected = entry.plusModifiers.includes(mod);
+                return (
+                  <button
+                    key={mod}
+                    type="button"
+                    onClick={() => togglePlusModifier(mod)}
+                    className={`h-12 rounded-xl border-2 font-black text-sm tabular-nums transition active:translate-y-0.5 ${
+                      selected
+                        ? 'bg-[#EAB308] text-[#713F12] border-[#A16207] shadow-[0_2px_0_#A16207]'
+                        : 'bg-[#FEF9C3] text-[#854D0E] border-[#EAB308]/60'
+                    }`}
+                  >
+                    +{mod}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Sticky Footer Actions */}
+        <div className="px-4 pt-2.5 safe-pb border-t-2 border-[#115E59]/15 bg-[#FFF8EB] flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleReset}
+            aria-label="Auswahl zurücksetzen"
+            className="h-13 px-4 rounded-2xl bg-white border-2 border-[#115E59]/40 text-[#0F766E] font-extrabold flex items-center justify-center gap-1.5 active:translate-y-0.5 transition"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span className="text-sm">Reset</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className={`flex-1 h-13 rounded-2xl border-2 font-black text-base flex items-center justify-center gap-2 transition ${
+              entry.isBust
+                ? 'bg-[#DC2626] text-white border-[#991B1B] shadow-[0_3px_0_#7F1D1D] active:translate-y-0.5'
+                : 'bg-[#0D9488] text-white border-[#115E59] retro-shadow retro-press'
+            }`}
+          >
+            <Check className="w-5 h-5" />
+            {entry.isBust
+              ? 'Bust speichern (0)'
+              : `Übernehmen (+${breakdown.total})`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
