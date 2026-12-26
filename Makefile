@@ -1,4 +1,4 @@
-.PHONY: help install dev build preview test format format-check lint vulncheck check clean
+.PHONY: help install dev build preview preview-app test format format-check lint vulncheck check clean
 
 APP ?= flipscore
 
@@ -7,7 +7,8 @@ help:
 	@echo "  make install      - Abhängigkeiten für alle Workspaces installieren"
 	@echo "  make dev          - Dev-Server starten (Standard: APP=flipscore)"
 	@echo "  make build        - Portal + alle Mini-Apps nach dist/ bauen"
-	@echo "  make preview      - Gebautes Portal + Apps lokal vorschauen"
+	@echo "  make preview      - Gebautes Portal + Apps lokal vorschauen (dist/)"
+	@echo "  make preview-app  - Einzelne App lokal vorschauen (Standard: APP=flipscore)"
 	@echo "  make format       - Code formatieren (Biome)"
 	@echo "  make format-check - Formatierung prüfen (Biome)"
 	@echo "  make lint         - Code linten (Biome)"
@@ -26,6 +27,9 @@ build:
 	bun run build
 
 preview:
+	bun run vite preview --outDir dist --host
+
+preview-app:
 	bun run --cwd apps/$(APP) preview -- --host
 
 format:

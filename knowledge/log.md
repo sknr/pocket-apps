@@ -1,4 +1,5 @@
 ## 2026-12-26
+* **Update** [2026-12-26T09:43:20Z]: Updated concept `facts/flipscore-app.md`. — Rename monorepo package scope to @pocket-apps/flipscore
 * **Relate** [2026-12-26T09:39:54Z]: Linked `decisions/default-web-app-stack.md` to `decisions/tooling-biome-vitest-bun.md` (Uses Bun, Biome, Vitest, and bun audit via make check).
 * **Relate** [2026-12-26T09:39:54Z]: Linked `decisions/default-web-app-stack.md` to `decisions/zero-dep-service-worker.md` (Uses the custom zero-dependency Service Worker plugin for offline PWA builds).
 * **Relate** [2026-12-26T09:39:54Z]: Linked `decisions/default-web-app-stack.md` to `decisions/monorepo-bun-workspaces.md` (Applies the Bun Workspaces monorepo and PWA isolation layout to all new apps).

@@ -3,12 +3,12 @@ type: Fact
 title: "FlipScore Mini-App Overview & Rules"
 description: "FlipScore (apps/flipscore) is a German mobile-first Flip 7 score tracker PWA using custom retro card buttons, exact Flip 7 scoring rules, and isolated storage/cache prefixes."
 tags: [flipscore, flip7, scoring, ui, pwa]
-generated: { by: agent/mcp, at: "2026-12-26T09:38:41Z" }
+generated: { by: agent/mcp, at: "2026-12-26T09:43:20Z" }
 status: stable
 ---
 
 ## Overview
-**FlipScore** (`apps/flipscore/`, package `@mini-apps/flipscore`) is the first mini-app in the monorepo: a German-language, mobile-first score tracker for the card game *Flip 7*.
+**FlipScore** (`apps/flipscore/`, package `@pocket-apps/flipscore`) is the first mini-app in the **pocket-apps** monorepo: a German-language, mobile-first score tracker for the card game *Flip 7*.
 
 ## Scoring Rules (`src/domain/scoring.ts`)
 - Unique number cards `0–12` (max. 7 per round)
@@ -27,6 +27,6 @@ status: stable
 - Service Worker cache prefix: `flipscore-`
 - `localStorage` key: `flipscore:v1`
 
-# Related Concepts
-- [Bun Workspaces Multi-App PWA Monorepo](../decisions/monorepo-bun-workspaces.md): First mini-app hosted in the Bun Workspaces monorepo under apps/flipscore/
-- [Zero-Dependency Service Worker Plugin](../decisions/zero-dep-service-worker.md): Generates the isolated flipscore- Service Worker for offline PWA support
+## Related
+- [decisions/monorepo-bun-workspaces](../decisions/monorepo-bun-workspaces.md): First mini-app hosted in the Bun Workspaces monorepo under apps/flipscore/
+- [decisions/zero-dep-service-worker](../decisions/zero-dep-service-worker.md): Generates the isolated flipscore- Service Worker for offline PWA support

@@ -1,4 +1,4 @@
-# Mini-Apps
+# Pocket Apps
 
 Eine Sammlung schlichter, mobiler **Offline-PWAs** in einem schlanken **Bun-Workspaces-Monorepo**.  
 Jede Mini-App liegt isoliert unter `apps/<name>/`, teilt sich aber einen gemeinsamen `node_modules/`-Ordner sowie zentrale Lint-, Format-, Test- und Audit-Tools im Root.
@@ -21,7 +21,7 @@ Jede Mini-App liegt isoliert unter `apps/<name>/`, teilt sich aber einen gemeins
 ├── biome.json                    # Zentrales Formatting & Linting (Biome)
 ├── Makefile                      # Kurze Befehle für Entwicklung & Checks
 ├── portal/
-│   └── index.html                # Übersichtsseite mit Links zu allen Mini-Apps
+│   └── index.html                # Übersichtsseite mit Links zu allen Pocket Apps
 ├── apps/
 │   └── flipscore/                # Eigenständige Offline-PWA
 │       ├── package.json          # @mini-apps/flipscore
@@ -42,7 +42,8 @@ make install          # Abhängigkeiten für alle Workspaces installieren
 make dev              # FlipScore Dev-Server starten (im WLAN erreichbar via --host)
 make dev APP=<name>   # Eine andere Mini-App starten
 make build            # Portal + alle Apps nach dist/ bauen
-make preview          # Gebaute App lokal vorschauen (APP=flipscore)
+make preview          # Gebautes Portal + Apps lokal vorschauen (dist/)
+make preview-app      # Einzelne gebaute App lokal vorschauen (APP=flipscore)
 make check            # format-check + lint + test + vulncheck
 make format           # Code automatisch mit Biome formatieren
 make clean            # Build-Artefakte entfernen
@@ -52,7 +53,7 @@ make clean            # Build-Artefakte entfernen
 
 ## Neue Mini-App hinzufügen
 
-1. Neuen Ordner `apps/<app-name>/` mit eigenem `package.json` (`"name": "@mini-apps/<app-name>"`), `vite.config.ts`, `index.html`, `public/` und `src/` anlegen.
+1. Neuen Ordner `apps/<app-name>/` mit eigenem `package.json` (`"name": "@pocket-apps/<app-name>"`), `vite.config.ts`, `index.html`, `public/` und `src/` anlegen.
 2. **Wichtig für mehrere PWAs unter einer Domain (Isolation):**
    - `base: './'` in `vite.config.ts` setzen
    - `"start_url": "./"` und `"scope": "./"` in `public/manifest.webmanifest`

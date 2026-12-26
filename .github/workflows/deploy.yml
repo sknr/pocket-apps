@@ -1,4 +1,4 @@
-name: Deploy Mini-Apps to GitHub Pages
+name: Deploy Pocket Apps to GitHub Pages
 
 on:
   push:
