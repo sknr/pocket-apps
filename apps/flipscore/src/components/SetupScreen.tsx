@@ -1,21 +1,33 @@
 import { useState, type FormEvent } from 'react';
-import { Play, Plus, Sparkles, Target, X } from 'lucide-react';
+import { Play, Plus, Sparkles, Target, Trophy, X } from 'lucide-react';
+import type { CompletedGame } from '../domain/gameReducer';
 import { DEFAULT_TARGET_SCORE, PLAYER_COLORS } from '../domain/scoring';
+import { FamilyBoardModal } from './FamilyBoardModal';
 
 interface SetupScreenProps {
   savedNames: string[];
+  pastGames: CompletedGame[];
   onStartGame: (names: string[], targetScore: number) => void;
+  onDeletePastGame: (gameId: string) => void;
+  onClearPastGames: () => void;
 }
 
 const TARGET_PRESETS = [100, 150, 200, 300] as const;
 
-export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
+export function SetupScreen({
+  savedNames,
+  pastGames,
+  onStartGame,
+  onDeletePastGame,
+  onClearPastGames,
+}: SetupScreenProps) {
   const [names, setNames] = useState<string[]>(() =>
     savedNames.length >= 2 ? savedNames.slice(0, 4) : ['', '']
   );
   const [targetScore, setTargetScore] = useState<number>(DEFAULT_TARGET_SCORE);
   const [customInput, setCustomInput] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [showBoard, setShowBoard] = useState(false);
 
   const normalizedExisting = new Set(
     names.map((n) => n.trim().toLowerCase()).filter(Boolean)
@@ -94,6 +106,19 @@ export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
           <p className="mt-3 text-sm font-semibold text-[#0F766E]">
             FlipScore · Der schnelle Punkte-Tracker
           </p>
+          <button
+            type="button"
+            onClick={() => setShowBoard(true)}
+            className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#134E4A] hover:bg-[#FEFCE8] active:translate-y-0.5 transition"
+          >
+            <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
+            Family Board
+            {pastGames.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-[#FEF08A] text-[#713F12] text-[10px] font-black tabular-nums leading-none">
+                {pastGames.length}
+              </span>
+            )}
+          </button>
         </header>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
@@ -133,7 +158,7 @@ export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
                     onChange={(e) => updateName(idx, e.target.value)}
                     placeholder={`Spieler ${idx + 1}`}
                     maxLength={18}
-                    className="flex-1 h-11 px-3.5 rounded-xl bg-[#FFF8EB] border-2 border-[#0D9488]/40 focus:border-[#0D9488] focus:bg-white focus:outline-none text-base font-bold text-[#134E4A] placeholder:text-[#0F766E]/40 transition"
+                    className="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-[#FFF8EB] border-2 border-[#0D9488]/40 focus:border-[#0D9488] focus:bg-white focus:outline-none text-base font-bold text-[#134E4A] placeholder:text-[#0F766E]/40 transition"
                   />
                   <button
                     type="button"
@@ -240,6 +265,15 @@ export function SetupScreen({ savedNames, onStartGame }: SetupScreenProps) {
           </div>
         </form>
       </main>
+
+      {showBoard && (
+        <FamilyBoardModal
+          pastGames={pastGames}
+          onDeleteGame={onDeletePastGame}
+          onClearAll={onClearPastGames}
+          onClose={() => setShowBoard(false)}
+        />
+      )}
     </div>
   );
 }

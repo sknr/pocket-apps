@@ -14,7 +14,12 @@ function loadGameState(): GameState {
     if (!raw) return createInitialState();
     const parsed: unknown = JSON.parse(raw);
     if (isValidGameState(parsed)) {
-      return parsed;
+      return {
+        ...parsed,
+        pastGames: Array.isArray(parsed.pastGames) ? parsed.pastGames : [],
+        activeGameId:
+          typeof parsed.activeGameId === 'string' ? parsed.activeGameId : null,
+      };
     }
     return createInitialState();
   } catch {

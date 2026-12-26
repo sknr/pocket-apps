@@ -7,6 +7,7 @@ interface WinnerModalProps {
   onPlayAgain: () => void;
   onContinue: () => void;
   onBackToSetup: () => void;
+  onOpenBoard: () => void;
 }
 
 export function WinnerModal({
@@ -15,6 +16,7 @@ export function WinnerModal({
   onPlayAgain,
   onContinue,
   onBackToSetup,
+  onOpenBoard,
 }: WinnerModalProps) {
   const sorted = [...rankedPlayers].sort(
     (a, b) => a.rank - b.rank || b.score - a.score
@@ -109,6 +111,14 @@ export function WinnerModal({
               Neue Spieler
             </button>
           </div>
+          <button
+            type="button"
+            onClick={onOpenBoard}
+            className="w-full h-10 rounded-xl bg-[#FEFCE8] border-2 border-[#CA8A04]/60 text-[#854D0E] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 active:translate-y-0.5 transition"
+          >
+            <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
+            Family Board ansehen
+          </button>
         </div>
       </div>
     </div>

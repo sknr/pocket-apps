@@ -9,9 +9,14 @@ export default function App() {
     return (
       <SetupScreen
         savedNames={state.savedNames}
+        pastGames={state.pastGames}
         onStartGame={(names, targetScore) =>
           dispatch({ type: 'START_GAME', names, targetScore })
         }
+        onDeletePastGame={(gameId) =>
+          dispatch({ type: 'DELETE_PAST_GAME', gameId })
+        }
+        onClearPastGames={() => dispatch({ type: 'CLEAR_PAST_GAMES' })}
       />
     );
   }

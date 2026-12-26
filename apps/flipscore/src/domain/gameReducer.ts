@@ -3,14 +3,47 @@ import {
   PLAYER_COLORS,
   type RoundEntry,
   calculateRoundScore,
-  createEmptyRoundEntry,
+  hasEntryContent,
   normalizeRoundEntry,
 } from './scoring';
+
+export const MAX_PAST_GAMES = 50;
 
 export interface Player {
   id: string;
   name: string;
   color: string;
+}
+
+export interface CompletedGamePlayer {
+  name: string;
+  color: string;
+  score: number;
+  rank: number;
+  isWinner: boolean;
+  flip7Count: number;
+  bustCount: number;
+}
+
+export interface CompletedGame {
+  id: string;
+  playedAt: string;
+  targetScore: number;
+  roundCount: number;
+  players: CompletedGamePlayer[];
+}
+
+export interface FamilyPlayerStats {
+  name: string;
+  color: string;
+  gamesPlayed: number;
+  wins: number;
+  winRate: number;
+  totalScore: number;
+  bestScore: number;
+  avgScore: number;
+  totalFlip7s: number;
+  totalBusts: number;
 }
 
 export interface GameState {
@@ -21,6 +54,8 @@ export interface GameState {
   currentRound: Record<string, RoundEntry>;
   savedNames: string[];
   showWinner: boolean;
+  pastGames: CompletedGame[];
+  activeGameId: string | null;
 }
 
 export interface RankedPlayer extends Player {
@@ -46,9 +81,14 @@ export type GameAction =
   | { type: 'UNDO_LAST_ROUND' }
   | { type: 'CONTINUE_PLAYING' }
   | { type: 'PLAY_AGAIN' }
-  | { type: 'BACK_TO_SETUP' };
+  | { type: 'BACK_TO_SETUP' }
+  | { type: 'DELETE_PAST_GAME'; gameId: string }
+  | { type: 'CLEAR_PAST_GAMES' };
 
-export function createInitialState(savedNames: string[] = []): GameState {
+export function createInitialState(
+  savedNames: string[] = [],
+  pastGames: CompletedGame[] = []
+): GameState {
   return {
     phase: 'setup',
     targetScore: DEFAULT_TARGET_SCORE,
@@ -57,7 +97,109 @@ export function createInitialState(savedNames: string[] = []): GameState {
     currentRound: {},
     savedNames,
     showWinner: false,
+    pastGames,
+    activeGameId: null,
   };
+}
+
+function makeGameId(): string {
+  return `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function upsertCompletedGame(state: GameState): CompletedGame[] {
+  const gameId = state.activeGameId ?? makeGameId();
+  const existing = state.pastGames.find((g) => g.id === gameId);
+  const ranked = getRankedPlayers(state).sort(
+    (a, b) => a.rank - b.rank || b.score - a.score
+  );
+
+  const snapshot: CompletedGame = {
+    id: gameId,
+    playedAt: existing?.playedAt ?? new Date().toISOString(),
+    targetScore: state.targetScore,
+    roundCount: state.rounds.length,
+    players: ranked.map((p) => ({
+      name: p.name,
+      color: p.color,
+      score: p.score,
+      rank: p.rank,
+      isWinner: p.isWinner,
+      flip7Count: p.flip7Count,
+      bustCount: p.bustCount,
+    })),
+  };
+
+  const remaining = state.pastGames.filter((g) => g.id !== gameId);
+  return [snapshot, ...remaining].slice(0, MAX_PAST_GAMES);
+}
+
+export function getFamilyStats(
+  pastGames: CompletedGame[]
+): FamilyPlayerStats[] {
+  const map = new Map<
+    string,
+    {
+      name: string;
+      color: string;
+      gamesPlayed: number;
+      wins: number;
+      totalScore: number;
+      bestScore: number;
+      totalFlip7s: number;
+      totalBusts: number;
+    }
+  >();
+
+  // Process oldest to newest so name casing & color reflect most recent game
+  for (let i = pastGames.length - 1; i >= 0; i -= 1) {
+    const game = pastGames[i];
+    for (const player of game.players) {
+      const key = player.name.trim().toLowerCase();
+      if (!key) continue;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          name: player.name,
+          color: player.color,
+          gamesPlayed: 1,
+          wins: player.isWinner ? 1 : 0,
+          totalScore: player.score,
+          bestScore: player.score,
+          totalFlip7s: player.flip7Count,
+          totalBusts: player.bustCount,
+        });
+      } else {
+        existing.name = player.name;
+        existing.color = player.color;
+        existing.gamesPlayed += 1;
+        existing.wins += player.isWinner ? 1 : 0;
+        existing.totalScore += player.score;
+        existing.bestScore = Math.max(existing.bestScore, player.score);
+        existing.totalFlip7s += player.flip7Count;
+        existing.totalBusts += player.bustCount;
+      }
+    }
+  }
+
+  return Array.from(map.values())
+    .map((entry) => ({
+      ...entry,
+      winRate:
+        entry.gamesPlayed > 0
+          ? Math.round((entry.wins / entry.gamesPlayed) * 100)
+          : 0,
+      avgScore:
+        entry.gamesPlayed > 0
+          ? Math.round(entry.totalScore / entry.gamesPlayed)
+          : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.wins - a.wins ||
+        b.winRate - a.winRate ||
+        b.bestScore - a.bestScore ||
+        b.avgScore - a.avgScore
+    );
 }
 
 function makePlayerId(index: number, name: string): string {
@@ -146,6 +288,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }));
 
       return {
+        ...state,
         phase: 'playing',
         targetScore,
         players,
@@ -153,6 +296,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         currentRound: {},
         savedNames: mergeSavedNames(state.savedNames, cleanNames),
         showWinner: false,
+        activeGameId: makeGameId(),
       };
     }
 
@@ -177,23 +321,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'FINISH_ROUND': {
       if (state.players.length === 0) return state;
+      const allEntered = state.players.every((player) =>
+        hasEntryContent(state.currentRound[player.id])
+      );
+      if (!allEntered) return state;
+
       const completedRound: Record<string, RoundEntry> = {};
       for (const player of state.players) {
-        const entry = state.currentRound[player.id];
-        completedRound[player.id] = entry
-          ? normalizeRoundEntry(entry)
-          : createEmptyRoundEntry();
+        completedRound[player.id] = normalizeRoundEntry(
+          state.currentRound[player.id]
+        );
       }
 
+      const activeGameId = state.activeGameId ?? makeGameId();
       const nextState: GameState = {
         ...state,
         rounds: [...state.rounds, completedRound],
         currentRound: {},
+        activeGameId,
       };
+
+      const reachedTarget = hasReachedTarget(nextState);
+      const alreadySaved = nextState.pastGames.some(
+        (g) => g.id === activeGameId
+      );
 
       return {
         ...nextState,
-        showWinner: hasReachedTarget(nextState),
+        showWinner: reachedTarget,
+        pastGames:
+          reachedTarget || alreadySaved
+            ? upsertCompletedGame(nextState)
+            : nextState.pastGames,
       };
     }
 
@@ -208,9 +367,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           [action.playerId]: normalizeRoundEntry(action.entry),
         };
       });
-      return {
+      const nextState: GameState = {
         ...state,
         rounds: nextRounds,
+      };
+      const isSaved =
+        state.activeGameId !== null &&
+        state.pastGames.some((g) => g.id === state.activeGameId);
+      return {
+        ...nextState,
+        pastGames: isSaved
+          ? upsertCompletedGame(nextState)
+          : nextState.pastGames,
       };
     }
 
@@ -238,6 +406,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         rounds: [],
         currentRound: {},
         showWinner: false,
+        activeGameId: makeGameId(),
       };
     }
 
@@ -248,6 +417,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         rounds: [],
         currentRound: {},
         showWinner: false,
+        activeGameId: null,
+      };
+    }
+
+    case 'DELETE_PAST_GAME': {
+      return {
+        ...state,
+        pastGames: state.pastGames.filter((g) => g.id !== action.gameId),
+      };
+    }
+
+    case 'CLEAR_PAST_GAMES': {
+      return {
+        ...state,
+        pastGames: [],
       };
     }
 
@@ -270,5 +454,11 @@ export function isValidGameState(value: unknown): value is GameState {
     return false;
   }
   if (!Array.isArray(candidate.savedNames)) return false;
+  if (
+    candidate.pastGames !== undefined &&
+    !Array.isArray(candidate.pastGames)
+  ) {
+    return false;
+  }
   return true;
 }

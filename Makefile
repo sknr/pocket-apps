@@ -26,7 +26,7 @@ dev:
 build:
 	bun run build
 
-preview:
+preview: build
 	bun run vite preview --outDir dist --host
 
 preview-app:

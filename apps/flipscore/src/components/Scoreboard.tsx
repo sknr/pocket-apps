@@ -4,6 +4,7 @@ import {
   History,
   MoreVertical,
   RotateCcw,
+  Trophy,
   Undo2,
   Users,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ import {
 import { hasEntryContent } from '../domain/scoring';
 import { PlayerCard } from './PlayerCard';
 import { CardPickerSheet } from './CardPickerSheet';
+import { FamilyBoardModal } from './FamilyBoardModal';
 import { HistoryModal } from './HistoryModal';
 import { WinnerModal } from './WinnerModal';
 
@@ -31,6 +33,7 @@ type SheetTarget =
 export function Scoreboard({ state, dispatch }: ScoreboardProps) {
   const [sheetTarget, setSheetTarget] = useState<SheetTarget>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [showBoard, setShowBoard] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
   const rankedPlayers = getRankedPlayers(state);
@@ -114,6 +117,22 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                 <div className="absolute right-0 top-12 z-30 w-52 bg-white rounded-2xl border-2 border-[#115E59] retro-shadow overflow-hidden py-1 animate-pop-in">
                   <button
                     type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      setShowBoard(true);
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
+                  >
+                    <Trophy className="w-4 h-4 text-[#CA8A04]" />
+                    Family Board
+                    {state.pastGames.length > 0 && (
+                      <span className="ml-auto text-[11px] font-black text-[#0F766E] tabular-nums">
+                        {state.pastGames.length}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
                     disabled={state.rounds.length === 0}
                     onClick={handleUndoRound}
                     className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] disabled:opacity-40 flex items-center gap-2.5"
@@ -167,18 +186,18 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
         <div className="w-full max-w-md mx-auto px-4">
           <button
             type="button"
-            disabled={enteredCount === 0}
+            disabled={!allEntered}
             onClick={() => dispatch({ type: 'FINISH_ROUND' })}
             className={`w-full h-14 rounded-2xl border-2 font-black text-base flex items-center justify-center gap-2 transition ${
-              enteredCount === 0
+              !allEntered
                 ? 'bg-[#E5E7EB] text-[#6B7280] border-[#9CA3AF] cursor-not-allowed'
-                : allEntered
-                  ? 'bg-[#F97316] hover:bg-[#EA580C] text-white border-[#9A3412] retro-shadow-coral retro-press'
-                  : 'bg-[#0D9488] hover:bg-[#0F766E] text-white border-[#115E59] retro-shadow retro-press'
+                : 'bg-[#F97316] hover:bg-[#EA580C] text-white border-[#9A3412] retro-shadow-coral retro-press'
             }`}
           >
             <CheckCircle2 className="w-5 h-5" />
-            Runde {roundNumber} abschließen
+            {allEntered
+              ? `Runde ${roundNumber} abschließen`
+              : `Noch ${state.players.length - enteredCount} offen`}
             <span className="text-xs font-black px-2 py-0.5 rounded-full bg-black/15 tabular-nums">
               {enteredCount}/{state.players.length}
             </span>
@@ -236,14 +255,27 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
         />
       )}
 
+      {/* Family Board Modal */}
+      {showBoard && (
+        <FamilyBoardModal
+          pastGames={state.pastGames}
+          onDeleteGame={(gameId) =>
+            dispatch({ type: 'DELETE_PAST_GAME', gameId })
+          }
+          onClearAll={() => dispatch({ type: 'CLEAR_PAST_GAMES' })}
+          onClose={() => setShowBoard(false)}
+        />
+      )}
+
       {/* Winner Modal */}
-      {state.showWinner && (
+      {state.showWinner && !showBoard && (
         <WinnerModal
           rankedPlayers={rankedPlayers}
           roundCount={state.rounds.length}
           onPlayAgain={() => dispatch({ type: 'PLAY_AGAIN' })}
           onContinue={() => dispatch({ type: 'CONTINUE_PLAYING' })}
           onBackToSetup={() => dispatch({ type: 'BACK_TO_SETUP' })}
+          onOpenBoard={() => setShowBoard(true)}
         />
       )}
     </div>

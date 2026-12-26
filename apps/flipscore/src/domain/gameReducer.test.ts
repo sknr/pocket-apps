@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createInitialState,
   gameReducer,
+  getFamilyStats,
   getPlayerScore,
   getRankedPlayers,
   isValidGameState,
@@ -20,7 +21,7 @@ describe('gameReducer', () => {
     expect(state.savedNames).toEqual(['Anna', 'Ben']);
   });
 
-  it('finishes a round and fills unentered players with 0', () => {
+  it('blocks FINISH_ROUND until every player has an entry (cards or bust)', () => {
     let state = gameReducer(createInitialState(), {
       type: 'START_GAME',
       names: ['Anna', 'Ben'],
@@ -39,8 +40,22 @@ describe('gameReducer', () => {
       },
     });
 
-    state = gameReducer(state, { type: 'FINISH_ROUND' });
+    const blocked = gameReducer(state, { type: 'FINISH_ROUND' });
+    expect(blocked.rounds).toHaveLength(0);
+    expect(blocked.currentRound[anna.id]).toBeDefined();
 
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: ben.id,
+      entry: {
+        numberCards: [],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: true,
+      },
+    });
+
+    state = gameReducer(state, { type: 'FINISH_ROUND' });
     expect(state.rounds).toHaveLength(1);
     expect(state.currentRound).toEqual({});
     expect(getPlayerScore(state, anna.id)).toBe(22);
@@ -103,7 +118,7 @@ describe('gameReducer', () => {
       names: ['Anna', 'Ben'],
       targetScore: 200,
     });
-    const [anna] = state.players;
+    const [anna, ben] = state.players;
 
     state = gameReducer(state, {
       type: 'SET_CURRENT_ENTRY',
@@ -113,6 +128,16 @@ describe('gameReducer', () => {
         plusModifiers: [],
         hasX2: false,
         isBust: false,
+      },
+    });
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: ben.id,
+      entry: {
+        numberCards: [],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: true,
       },
     });
     state = gameReducer(state, { type: 'FINISH_ROUND' });
@@ -142,13 +167,23 @@ describe('gameReducer', () => {
       names: ['Anna', 'Ben'],
       targetScore: 200,
     });
-    const [anna] = state.players;
+    const [anna, ben] = state.players;
 
     state = gameReducer(state, {
       type: 'SET_CURRENT_ENTRY',
       playerId: anna.id,
       entry: {
         numberCards: [12],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: false,
+      },
+    });
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: ben.id,
+      entry: {
+        numberCards: [3],
         plusModifiers: [],
         hasX2: false,
         isBust: false,
@@ -163,9 +198,105 @@ describe('gameReducer', () => {
     expect(getPlayerScore(state, anna.id)).toBe(0);
   });
 
+  it('saves completed games to pastGames, updates in place on continue, and computes family stats', () => {
+    let state = gameReducer(createInitialState(), {
+      type: 'START_GAME',
+      names: ['Anna', 'Ben'],
+      targetScore: 20,
+    });
+    const [anna, ben] = state.players;
+
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: anna.id,
+      entry: {
+        numberCards: [12, 11],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: false,
+      },
+    });
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: ben.id,
+      entry: {
+        numberCards: [],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: true,
+      },
+    });
+    state = gameReducer(state, { type: 'FINISH_ROUND' });
+
+    expect(state.pastGames).toHaveLength(1);
+    expect(state.pastGames[0].roundCount).toBe(1);
+
+    // Continue playing and finish another round -> updates same entry
+    state = gameReducer(state, { type: 'CONTINUE_PLAYING' });
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: anna.id,
+      entry: {
+        numberCards: [10],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: false,
+      },
+    });
+    state = gameReducer(state, {
+      type: 'SET_CURRENT_ENTRY',
+      playerId: ben.id,
+      entry: {
+        numberCards: [12],
+        plusModifiers: [],
+        hasX2: false,
+        isBust: false,
+      },
+    });
+    state = gameReducer(state, { type: 'FINISH_ROUND' });
+
+    expect(state.pastGames).toHaveLength(1);
+    expect(state.pastGames[0].roundCount).toBe(2);
+
+    const stats = getFamilyStats(state.pastGames);
+    expect(stats).toHaveLength(2);
+    expect(stats[0]).toMatchObject({
+      name: 'Anna',
+      wins: 1,
+      gamesPlayed: 1,
+      winRate: 100,
+      bestScore: 33,
+      avgScore: 33,
+      totalBusts: 0,
+    });
+    expect(stats[1]).toMatchObject({
+      name: 'Ben',
+      wins: 0,
+      gamesPlayed: 1,
+      winRate: 0,
+      bestScore: 12,
+      totalBusts: 1,
+    });
+
+    const gameId = state.pastGames[0].id;
+    state = gameReducer(state, { type: 'DELETE_PAST_GAME', gameId });
+    expect(state.pastGames).toHaveLength(0);
+  });
+
   it('validates persisted state shape safely', () => {
     expect(isValidGameState(createInitialState())).toBe(true);
     expect(isValidGameState(null)).toBe(false);
     expect(isValidGameState({ phase: 'broken' })).toBe(false);
+    expect(
+      isValidGameState({
+        phase: 'setup',
+        targetScore: 200,
+        players: [],
+        rounds: [],
+        currentRound: {},
+        savedNames: [],
+        showWinner: false,
+      })
+    ).toBe(true);
   });
 });
