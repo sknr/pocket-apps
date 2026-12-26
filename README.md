@@ -3,13 +3,15 @@
 Eine Sammlung schlichter, mobiler **Offline-PWAs** in einem schlanken **Bun-Workspaces-Monorepo**.  
 Jede Mini-App liegt isoliert unter `apps/<name>/`, teilt sich aber einen gemeinsamen `node_modules/`-Ordner sowie zentrale Lint-, Format-, Test- und Audit-Tools im Root.
 
+**Live (GitHub Pages):** [https://sknr.github.io/pocket-apps/](https://sknr.github.io/pocket-apps/)
+
 ---
 
 ## Enthaltene Apps
 
-| App | Beschreibung | Pfad |
-| --- | --- | --- |
-| **FlipScore** | Mobile-First Karten-Punkte-Tracker für *Flip 7* (Retro-Spielkarten `0–12`, `×2`, `+2..+10`, automatischer `Flip 7! +15`-Bonus, `Bust`, Runden-Historie, Sieger-Banner) | [`apps/flipscore/`](./apps/flipscore/) (`./flipscore/`) |
+| App | Beschreibung | Live | Pfad |
+| --- | --- | --- | --- |
+| **FlipScore** | Mobile-First Karten-Punkte-Tracker für *Flip 7* (Retro-Spielkarten `0–12`, `×2`, `+2..+10`, automatischer `Flip 7! +15`-Bonus, `Bust`, Runden-Historie, Sieger-Banner) | [flipscore/](https://sknr.github.io/pocket-apps/flipscore/) | [`apps/flipscore/`](./apps/flipscore/) |
 
 ---
 
@@ -65,6 +67,11 @@ make clean            # Build-Artefakte entfernen
 ---
 
 ## Deployment (GitHub Pages)
+
+Erreichbar unter:
+- **Portal:** [https://sknr.github.io/pocket-apps/](https://sknr.github.io/pocket-apps/)
+- **FlipScore:** [https://sknr.github.io/pocket-apps/flipscore/](https://sknr.github.io/pocket-apps/flipscore/)
+- *(Jede weitere App liegt unter `https://sknr.github.io/pocket-apps/<app-name>/`.)*
 
 Der Workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) baut bei jedem Push auf `main`:
 1. `bun install --frozen-lockfile`
