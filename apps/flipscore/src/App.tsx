@@ -8,6 +8,8 @@ export default function App() {
   if (state.phase === 'setup') {
     return (
       <SetupScreen
+        initialNames={state.players.map((p) => p.name)}
+        initialTargetScore={state.targetScore}
         savedNames={state.savedNames}
         pastGames={state.pastGames}
         onStartGame={(names, targetScore) =>

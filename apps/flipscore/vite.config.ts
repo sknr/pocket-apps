@@ -22,6 +22,9 @@ function flipscoreServiceWorkerPlugin(): Plugin {
         './index.html',
         './manifest.webmanifest',
         './icon.svg',
+        './apple-touch-icon.png',
+        './icon-192.png',
+        './icon-512.png',
       ];
       const bundledFiles = Object.keys(bundle)
         .filter((fileName) => fileName !== 'sw.js')

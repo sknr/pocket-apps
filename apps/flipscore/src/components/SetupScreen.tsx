@@ -1,11 +1,28 @@
 import { useState, type FormEvent } from 'react';
-import { Globe, Play, Plus, Sparkles, Target, Trophy, X } from 'lucide-react';
+import {
+  BookOpen,
+  Globe,
+  Layers,
+  Play,
+  Plus,
+  Sparkles,
+  Target,
+  Trophy,
+  X,
+} from 'lucide-react';
 import type { CompletedGame } from '../domain/gameReducer';
-import { DEFAULT_TARGET_SCORE, PLAYER_COLORS } from '../domain/scoring';
+import {
+  DEFAULT_TARGET_SCORE,
+  MAX_PLAYERS,
+  PLAYER_COLORS,
+} from '../domain/scoring';
 import { useI18n } from '../i18n/I18nContext';
 import { FamilyBoardModal } from './FamilyBoardModal';
+import { RulesModal } from './RulesModal';
 
 interface SetupScreenProps {
+  initialNames?: string[];
+  initialTargetScore?: number;
   savedNames: string[];
   pastGames: CompletedGame[];
   onStartGame: (names: string[], targetScore: number) => void;
@@ -16,6 +33,8 @@ interface SetupScreenProps {
 const TARGET_PRESETS = [100, 150, 200, 300] as const;
 
 export function SetupScreen({
+  initialNames = [],
+  initialTargetScore = DEFAULT_TARGET_SCORE,
   savedNames,
   pastGames,
   onStartGame,
@@ -24,12 +43,21 @@ export function SetupScreen({
 }: SetupScreenProps) {
   const { locale, setLocale, t } = useI18n();
   const [names, setNames] = useState<string[]>(() =>
-    savedNames.length >= 2 ? savedNames.slice(0, 4) : ['', '']
+    initialNames.length >= 2
+      ? initialNames.slice(0, MAX_PLAYERS)
+      : savedNames.length >= 2
+        ? savedNames.slice(0, 4)
+        : ['', '']
   );
-  const [targetScore, setTargetScore] = useState<number>(DEFAULT_TARGET_SCORE);
-  const [customInput, setCustomInput] = useState('');
+  const [targetScore, setTargetScore] = useState<number>(initialTargetScore);
+  const [customInput, setCustomInput] = useState(() =>
+    (TARGET_PRESETS as readonly number[]).includes(initialTargetScore)
+      ? ''
+      : String(initialTargetScore)
+  );
   const [error, setError] = useState<string | null>(null);
   const [showBoard, setShowBoard] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   const normalizedExisting = new Set(
     names.map((n) => n.trim().toLowerCase()).filter(Boolean)
@@ -46,7 +74,7 @@ export function SetupScreen({
 
   function addPlayerSlot(initialName = '') {
     setError(null);
-    if (names.length >= 8) return;
+    if (names.length >= MAX_PLAYERS) return;
     const emptyIdx = names.findIndex((n) => !n.trim());
     if (initialName && emptyIdx !== -1) {
       updateName(emptyIdx, initialName);
@@ -126,6 +154,14 @@ export function SetupScreen({
             </button>
             <button
               type="button"
+              onClick={() => setShowRules(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#0F766E] hover:bg-[#F0FDFA] active:translate-y-0.5 transition"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              {t.common.rules}
+            </button>
+            <button
+              type="button"
               onClick={() => setLocale(locale === 'de' ? 'en' : 'de')}
               aria-label={t.common.switchLanguageAria}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#0F766E] hover:bg-[#F0FDFA] active:translate-y-0.5 transition"
@@ -144,9 +180,12 @@ export function SetupScreen({
           <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-[#134E4A]">
-                {t.setup.playersCount(names.filter((n) => n.trim()).length, 8)}
+                {t.setup.playersCount(
+                  names.filter((n) => n.trim()).length,
+                  MAX_PLAYERS
+                )}
               </h2>
-              {names.length < 8 && (
+              {names.length < MAX_PLAYERS && (
                 <button
                   type="button"
                   onClick={() => addPlayerSlot()}
@@ -191,7 +230,7 @@ export function SetupScreen({
             </div>
 
             {/* Saved Names Quick Picks */}
-            {availableSavedNames.length > 0 && names.length < 8 && (
+            {availableSavedNames.length > 0 && names.length < MAX_PLAYERS && (
               <div className="pt-2 border-t-2 border-dashed border-[#0D9488]/20">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]/70 mb-2">
                   {t.setup.recentlyPlayed}
@@ -210,6 +249,13 @@ export function SetupScreen({
                   ))}
                 </div>
               </div>
+            )}
+
+            {names.length >= MAX_PLAYERS && (
+              <p className="text-[11px] font-extrabold text-[#9A3412] bg-[#FFEDD5] border border-[#FB923C]/60 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                {t.setup.twoDecksHint}
+              </p>
             )}
 
             {error && (
@@ -292,6 +338,8 @@ export function SetupScreen({
           onClose={() => setShowBoard(false)}
         />
       )}
+
+      {showRules && <RulesModal onClose={() => setShowRules(false)} />}
     </div>
   );
 }

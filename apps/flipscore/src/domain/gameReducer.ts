@@ -1,5 +1,6 @@
 import {
   DEFAULT_TARGET_SCORE,
+  MAX_PLAYERS,
   PLAYER_COLORS,
   type RoundEntry,
   calculateRoundScore,
@@ -221,7 +222,7 @@ function mergeSavedNames(existing: string[], newNames: string[]): string[] {
     seen.add(key);
     merged.push(trimmed);
   }
-  return merged.slice(0, 16);
+  return merged.slice(0, MAX_PLAYERS);
 }
 
 export function getPlayerScore(state: GameState, playerId: string): number {

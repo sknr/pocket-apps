@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BookOpen,
   CheckCircle2,
   Globe,
   History,
@@ -20,6 +21,7 @@ import { PlayerCard } from './PlayerCard';
 import { CardPickerSheet } from './CardPickerSheet';
 import { FamilyBoardModal } from './FamilyBoardModal';
 import { HistoryModal } from './HistoryModal';
+import { RulesModal } from './RulesModal';
 import { WinnerModal } from './WinnerModal';
 
 interface ScoreboardProps {
@@ -37,6 +39,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
   const [sheetTarget, setSheetTarget] = useState<SheetTarget>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [showBoard, setShowBoard] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
   const rankedPlayers = getRankedPlayers(state);
@@ -158,6 +161,17 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                   >
                     <Users className="w-4 h-4 text-[#EAB308]" />
                     {t.scoreboard.changePlayers}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      setShowRules(true);
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#0D9488]" />
+                    {t.common.rules}
                   </button>
                   <button
                     type="button"
@@ -286,8 +300,11 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
         />
       )}
 
+      {/* Rules Modal */}
+      {showRules && <RulesModal onClose={() => setShowRules(false)} />}
+
       {/* Winner Modal */}
-      {state.showWinner && !showBoard && (
+      {state.showWinner && !showBoard && !showRules && (
         <WinnerModal
           rankedPlayers={rankedPlayers}
           roundCount={state.rounds.length}

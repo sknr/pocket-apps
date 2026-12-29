@@ -3,6 +3,7 @@ export const PLUS_MODIFIERS = [2, 4, 6, 8, 10] as const;
 export const FLIP7_CARD_COUNT = 7;
 export const FLIP7_BONUS_POINTS = 15;
 export const DEFAULT_TARGET_SCORE = 200;
+export const MAX_PLAYERS = 18;
 
 export const PLAYER_COLORS = [
   '#0D9488', // Teal

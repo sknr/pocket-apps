@@ -34,6 +34,7 @@ export interface Translations {
     delete: string;
     reset: string;
     familyBoard: string;
+    rules: string;
     languageLabel: string;
     switchLanguageAria: string;
   };
@@ -44,6 +45,7 @@ export interface Translations {
     playerPlaceholder: (num: number) => string;
     removePlayerAria: (num: number) => string;
     recentlyPlayed: string;
+    twoDecksHint: string;
     minPlayersError: string;
     duplicateNameError: (name: string) => string;
     targetScore: string;
@@ -114,6 +116,25 @@ export interface Translations {
     clearAll: string;
     confirmClearAll: string;
   };
+  rules: {
+    title: string;
+    subtitle: string;
+    goalTitle: string;
+    goalBody: string;
+    twoDecksNote: string;
+    turnTitle: string;
+    turnSteps: readonly string[];
+    cardsTitle: string;
+    cardsNumber: string;
+    cardsModifier: string;
+    cardsAction: string;
+    scoringTitle: string;
+    scoringFormula: string;
+    scoringNote: string;
+    officialLinkTitle: string;
+    officialLinkCta: string;
+    officialLinkHint: string;
+  };
 }
 
 const de: Translations = {
@@ -123,6 +144,7 @@ const de: Translations = {
     delete: 'Löschen',
     reset: 'Reset',
     familyBoard: 'Family Board',
+    rules: 'Regeln',
     languageLabel: 'Sprache',
     switchLanguageAria: 'Sprache wechseln',
   },
@@ -133,6 +155,7 @@ const de: Translations = {
     playerPlaceholder: (num) => `Spieler ${num}`,
     removePlayerAria: (num) => `Spieler ${num} entfernen`,
     recentlyPlayed: 'Zuletzt gespielt',
+    twoDecksHint: 'Ab 19 Spielern sollten zwei Kartenstapel gemischt werden.',
     minPlayersError: 'Bitte gib mindestens 2 Spielernamen ein.',
     duplicateNameError: (name) => `Der Name „${name}“ kommt doppelt vor.`,
     targetScore: 'Zielpunktzahl',
@@ -205,6 +228,34 @@ const de: Translations = {
     clearAll: 'Alle Partien löschen',
     confirmClearAll: 'Wirklich alle löschen?',
   },
+  rules: {
+    title: 'Kurzregeln',
+    subtitle: 'Flip 7 · 3–18 Spieler',
+    goalTitle: 'Spielziel',
+    goalBody:
+      'Sammle über mehrere Runden Punkte und erreiche als Erstes 200 Punkte (oder euer eigenes Ziel). Für 2 Personen eignet sich eine Runden-Challenge.',
+    twoDecksNote: 'Ab 19 Spielern zwei Kartenstapel kombinieren.',
+    turnTitle: 'Rundenablauf',
+    turnSteps: [
+      'Jeder bekommt reihum eine Startkarte offen ausgelegt.',
+      'Im Zug entscheidest du: noch eine Karte ziehen oder aussteigen und Punkte sichern.',
+      'Ziehst du eine Zahl, die schon vor dir liegt: Bust (0 Punkte für diese Runde).',
+      'Schaffst du 7 verschiedene Zahlenkarten: Flip 7! Die Runde endet sofort (+15 Bonus).',
+    ],
+    cardsTitle: 'Karten im Stapel',
+    cardsNumber:
+      'Zahlenkarten 0–12 (jede Zahl so oft vorhanden wie ihr Wert, plus eine 0).',
+    cardsModifier:
+      'Bonuskarten: ×2 (verdoppelt nur die Zahlenkarten) sowie +2, +4, +6, +8, +10.',
+    cardsAction:
+      'Aktionskarten: Freeze (Runde sofort beenden), Flip Three (3 Karten ziehen) und Second Chance (schützt einmal vor Bust).',
+    scoringTitle: 'Wertungsreihenfolge',
+    scoringFormula: 'Summe Zahlenkarten → ×2 → + Bonuskarten → +15 (Flip 7)',
+    scoringNote: 'Bei Bust zählt die gesamte Runde 0 Punkte.',
+    officialLinkTitle: 'Offizielle Spielanleitung',
+    officialLinkCta: 'PDF öffnen',
+    officialLinkHint: 'Öffnet das Original-PDF von Kosmos (Internet nötig).',
+  },
 };
 
 const en: Translations = {
@@ -214,6 +265,7 @@ const en: Translations = {
     delete: 'Delete',
     reset: 'Reset',
     familyBoard: 'Family Board',
+    rules: 'Rules',
     languageLabel: 'Language',
     switchLanguageAria: 'Switch language',
   },
@@ -224,6 +276,7 @@ const en: Translations = {
     playerPlaceholder: (num) => `Player ${num}`,
     removePlayerAria: (num) => `Remove player ${num}`,
     recentlyPlayed: 'Recently played',
+    twoDecksHint: 'For 19 or more players, combine two card decks.',
     minPlayersError: 'Please enter at least 2 player names.',
     duplicateNameError: (name) => `The name “${name}” is already used.`,
     targetScore: 'Target score',
@@ -295,6 +348,34 @@ const en: Translations = {
     deleteGameAria: 'Delete game',
     clearAll: 'Delete all games',
     confirmClearAll: 'Delete all games?',
+  },
+  rules: {
+    title: 'Quick Rules',
+    subtitle: 'Flip 7 · 3–18 Players',
+    goalTitle: 'Objective',
+    goalBody:
+      'Score points across multiple rounds and be the first to reach 200 points (or your custom target). With 2 players, try tracking how many rounds it takes.',
+    twoDecksNote: 'For 19 or more players, combine two decks.',
+    turnTitle: 'Round Flow',
+    turnSteps: [
+      'Each player starts with one card dealt face-up.',
+      'On your turn, choose to hit (draw another card) or stay (bank your points).',
+      'Draw a number already in front of you: Bust (0 points for the round).',
+      'Collect 7 unique number cards: Flip 7! The round ends immediately (+15 bonus).',
+    ],
+    cardsTitle: 'Cards in the Deck',
+    cardsNumber:
+      'Number cards 0–12 (each number appears as many times as its value, plus one 0).',
+    cardsModifier:
+      'Modifier cards: ×2 (doubles number cards only) and +2, +4, +6, +8, +10.',
+    cardsAction:
+      'Action cards: Freeze (ends a player’s round), Flip Three (draw 3 cards), and Second Chance (saves you from one bust).',
+    scoringTitle: 'Scoring Order',
+    scoringFormula: 'Number card sum → ×2 → + modifiers → +15 (Flip 7)',
+    scoringNote: 'Busting overrides the entire round to 0 points.',
+    officialLinkTitle: 'Official Rulebook',
+    officialLinkCta: 'Open PDF',
+    officialLinkHint: 'Opens the original PDF from The Op (requires internet).',
   },
 };
 
