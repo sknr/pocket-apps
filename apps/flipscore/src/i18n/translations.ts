@@ -60,6 +60,9 @@ export interface Translations {
     openMenuAria: string;
     undoLastRound: string;
     resetScores: string;
+    resetConfirmTitle: string;
+    resetConfirmBody: string;
+    resetConfirmAction: string;
     changePlayers: string;
     tapPlayerHint: string;
     finishRound: (round: number) => string;
@@ -172,6 +175,10 @@ const de: Translations = {
     openMenuAria: 'Menü öffnen',
     undoLastRound: 'Letzte Runde zurück',
     resetScores: 'Punkte zurücksetzen',
+    resetConfirmTitle: 'Punkte zurücksetzen?',
+    resetConfirmBody:
+      'Alle Runden dieser Partie werden gelöscht. Die Spieler bleiben erhalten.',
+    resetConfirmAction: 'Zurücksetzen',
     changePlayers: 'Spieler ändern',
     tapPlayerHint: 'Tippe auf einen Spieler, um die Karten einzutragen.',
     finishRound: (round) => `Runde ${round} abschließen`,
@@ -295,6 +302,10 @@ const en: Translations = {
     openMenuAria: 'Open menu',
     undoLastRound: 'Undo last round',
     resetScores: 'Reset scores',
+    resetConfirmTitle: 'Reset scores?',
+    resetConfirmBody:
+      'All rounds in this game will be cleared. Players will be kept.',
+    resetConfirmAction: 'Reset',
     changePlayers: 'Change players',
     tapPlayerHint: 'Tap a player to enter their cards.',
     finishRound: (round) => `Finish round ${round}`,

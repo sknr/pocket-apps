@@ -1,4 +1,5 @@
 import { BookOpen, ExternalLink, Layers, Sparkles, X } from 'lucide-react';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 import { useI18n } from '../i18n/I18nContext';
 
 interface RulesModalProps {
@@ -13,42 +14,54 @@ const OFFICIAL_RULES_URL = {
 export function RulesModal({ onClose }: RulesModalProps) {
   const { locale, t } = useI18n();
   const externalUrl = OFFICIAL_RULES_URL[locale];
+  const swipe = useSwipeToDismiss(onClose);
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#134E4A]/55 backdrop-blur-[2px] p-0 sm:p-4"
+      style={swipe.backdropStyle}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.rules.title}
-        className="w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] animate-sheet-up max-h-[85dvh] flex flex-col overflow-hidden"
+        onAnimationEnd={swipe.onSheetAnimationEnd}
+        style={swipe.sheetStyle}
+        className={`w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] max-h-[85dvh] flex flex-col overflow-hidden ${swipe.sheetAnimationClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="px-4 py-3.5 bg-white border-b-2 border-[#115E59]/15 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[#CCFBF1] border-2 border-[#0D9488] flex items-center justify-center">
-              <BookOpen className="w-4 h-4 text-[#0F766E]" />
-            </span>
-            <div>
-              <h2 className="font-black text-lg text-[#134E4A] leading-tight">
-                {t.rules.title}
-              </h2>
-              <p className="text-[11px] font-bold text-[#0F766E]">
-                {t.rules.subtitle}
-              </p>
-            </div>
+        {/* Drag Zone (Handle + Header) */}
+        <div
+          {...swipe.dragHandlers}
+          className="bg-white border-b-2 border-[#115E59]/15 shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+            <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/35" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.common.close}
-            className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center shrink-0"
-          >
-            <X className="w-5 h-5 text-[#134E4A]" />
-          </button>
+          <div className="px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-[#CCFBF1] border-2 border-[#0D9488] flex items-center justify-center">
+                <BookOpen className="w-4 h-4 text-[#0F766E]" />
+              </span>
+              <div>
+                <h2 className="font-black text-lg text-[#134E4A] leading-tight">
+                  {t.rules.title}
+                </h2>
+                <p className="text-[11px] font-bold text-[#0F766E]">
+                  {t.rules.subtitle}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-5 h-5 text-[#134E4A]" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}

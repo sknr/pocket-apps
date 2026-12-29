@@ -1,8 +1,4 @@
-import {
-  type PointerEvent as ReactPointerEvent,
-  useRef,
-  useState,
-} from 'react';
+import { useState } from 'react';
 import { Check, RotateCcw, Skull, Sparkles, X } from 'lucide-react';
 import {
   FLIP7_CARD_COUNT,
@@ -13,6 +9,7 @@ import {
   createEmptyRoundEntry,
 } from '../domain/scoring';
 import type { Player } from '../domain/gameReducer';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 import { useI18n } from '../i18n/I18nContext';
 import { FlipCardButton } from './FlipCardButton';
 
@@ -49,52 +46,7 @@ export function CardPickerSheet({
 
   const breakdown = calculateRoundScore(entry);
   const atFlip7Limit = entry.numberCards.length >= FLIP7_CARD_COUNT;
-
-  const [dragY, setDragY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [hasEntered, setHasEntered] = useState(false);
-  const dragStartYRef = useRef(0);
-  const dragStartTimeRef = useRef(0);
-  const activePointerIdRef = useRef<number | null>(null);
-
-  function handleDragStart(e: ReactPointerEvent<HTMLDivElement>) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('button')) return;
-    activePointerIdRef.current = e.pointerId;
-    dragStartYRef.current = e.clientY;
-    dragStartTimeRef.current = performance.now();
-    setHasEntered(true);
-    setIsDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function handleDragMove(e: ReactPointerEvent<HTMLDivElement>) {
-    if (activePointerIdRef.current !== e.pointerId) return;
-    const delta = e.clientY - dragStartYRef.current;
-    setDragY(Math.max(0, delta));
-  }
-
-  function handleDragEnd(e: ReactPointerEvent<HTMLDivElement>) {
-    if (activePointerIdRef.current !== e.pointerId) return;
-    const delta = Math.max(0, e.clientY - dragStartYRef.current);
-    const elapsed = Math.max(1, performance.now() - dragStartTimeRef.current);
-    const velocity = delta / elapsed;
-    activePointerIdRef.current = null;
-    setIsDragging(false);
-
-    if (delta >= 90 || (delta >= 40 && velocity >= 0.45)) {
-      onClose();
-      return;
-    }
-    setDragY(0);
-  }
-
-  function handleDragCancel(e: ReactPointerEvent<HTMLDivElement>) {
-    if (activePointerIdRef.current !== e.pointerId) return;
-    activePointerIdRef.current = null;
-    setIsDragging(false);
-    setDragY(0);
-  }
+  const swipe = useSwipeToDismiss(onClose, { baseBackdropOpacity: 0.5 });
 
   function toggleNumberCard(num: number) {
     setEntry((prev) => {
@@ -169,41 +121,21 @@ export function CardPickerSheet({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#134E4A]/50 backdrop-blur-[2px]"
-      style={
-        dragY > 0
-          ? {
-              backgroundColor: `rgba(19, 78, 74, ${Math.max(0.1, 0.5 - dragY / 600)})`,
-            }
-          : undefined
-      }
+      style={swipe.backdropStyle}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.cardPicker.sheetAria(player.name, roundNumber)}
-        onAnimationEnd={() => setHasEntered(true)}
-        style={
-          hasEntered || isDragging || dragY > 0
-            ? {
-                transform: `translateY(${dragY}px)`,
-                transition: isDragging
-                  ? 'none'
-                  : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }
-            : undefined
-        }
-        className={`w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] flex flex-col max-h-[92dvh] ${
-          hasEntered || isDragging || dragY > 0 ? '' : 'animate-sheet-up'
-        }`}
+        onAnimationEnd={swipe.onSheetAnimationEnd}
+        style={swipe.sheetStyle}
+        className={`w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] flex flex-col max-h-[92dvh] ${swipe.sheetAnimationClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag Zone (Handle + Header) */}
         <div
-          onPointerDown={handleDragStart}
-          onPointerMove={handleDragMove}
-          onPointerUp={handleDragEnd}
-          onPointerCancel={handleDragCancel}
+          {...swipe.dragHandlers}
           className="shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
         >
           {/* Drag Handle */}

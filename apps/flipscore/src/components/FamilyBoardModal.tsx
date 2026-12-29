@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { type CompletedGame, getFamilyStats } from '../domain/gameReducer';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 import { useI18n } from '../i18n/I18nContext';
 import type { Locale } from '../i18n/translations';
 
@@ -43,6 +44,7 @@ export function FamilyBoardModal({
   const { locale, t } = useI18n();
   const [tab, setTab] = useState<BoardTab>('ranking');
   const [confirmClear, setConfirmClear] = useState(false);
+  const swipe = useSwipeToDismiss(onClose);
 
   const stats = getFamilyStats(pastGames);
   const highestScore =
@@ -51,38 +53,49 @@ export function FamilyBoardModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#134E4A]/55 backdrop-blur-[2px] p-0 sm:p-4"
+      style={swipe.backdropStyle}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.familyBoard.dialogAria}
-        className="w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] animate-sheet-up max-h-[85dvh] flex flex-col overflow-hidden"
+        onAnimationEnd={swipe.onSheetAnimationEnd}
+        style={swipe.sheetStyle}
+        className={`w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] max-h-[85dvh] flex flex-col overflow-hidden ${swipe.sheetAnimationClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="px-4 py-3.5 bg-white border-b-2 border-[#115E59]/15 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[#FACC15] border-2 border-[#A16207] flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-[#854D0E]" />
-            </span>
-            <div>
-              <h2 className="font-black text-lg text-[#134E4A] leading-tight">
-                {t.common.familyBoard}
-              </h2>
-              <p className="text-[11px] font-bold text-[#0F766E]">
-                {t.familyBoard.savedGames(pastGames.length)}
-              </p>
-            </div>
+        {/* Drag Zone (Handle + Header) */}
+        <div
+          {...swipe.dragHandlers}
+          className="bg-white border-b-2 border-[#115E59]/15 shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+            <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/35" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.common.close}
-            className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center shrink-0"
-          >
-            <X className="w-5 h-5 text-[#134E4A]" />
-          </button>
+          <div className="px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-[#FACC15] border-2 border-[#A16207] flex items-center justify-center">
+                <Trophy className="w-4 h-4 text-[#854D0E]" />
+              </span>
+              <div>
+                <h2 className="font-black text-lg text-[#134E4A] leading-tight">
+                  {t.common.familyBoard}
+                </h2>
+                <p className="text-[11px] font-bold text-[#0F766E]">
+                  {t.familyBoard.savedGames(pastGames.length)}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-5 h-5 text-[#134E4A]" />
+            </button>
+          </div>
         </div>
 
         {/* Tabs */}

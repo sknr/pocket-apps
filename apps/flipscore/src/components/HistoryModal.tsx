@@ -1,6 +1,7 @@
 import { History, X } from 'lucide-react';
 import { type GameState, getPlayerScore } from '../domain/gameReducer';
 import { calculateRoundScore } from '../domain/scoring';
+import { useSwipeToDismiss } from '../hooks/useSwipeToDismiss';
 import { useI18n } from '../i18n/I18nContext';
 
 interface HistoryModalProps {
@@ -15,33 +16,46 @@ export function HistoryModal({
   onClose,
 }: HistoryModalProps) {
   const { t } = useI18n();
+  const swipe = useSwipeToDismiss(onClose, { baseBackdropOpacity: 0.5 });
+
   return (
     <div
       className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-[#134E4A]/50 backdrop-blur-[2px] p-0 sm:p-4"
+      style={swipe.backdropStyle}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.history.title}
-        className="w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] animate-sheet-up max-h-[82dvh] flex flex-col overflow-hidden"
+        onAnimationEnd={swipe.onSheetAnimationEnd}
+        style={swipe.sheetStyle}
+        className={`w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] max-h-[82dvh] flex flex-col overflow-hidden ${swipe.sheetAnimationClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-4 py-3.5 bg-white border-b-2 border-[#115E59]/15 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-[#0D9488]" />
-            <h2 className="font-black text-lg text-[#134E4A]">
-              {t.history.title}
-            </h2>
+        <div
+          {...swipe.dragHandlers}
+          className="bg-white border-b-2 border-[#115E59]/15 shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+            <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/35" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.common.close}
-            className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <History className="w-5 h-5 text-[#0D9488]" />
+              <h2 className="font-black text-lg text-[#134E4A]">
+                {t.history.title}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="p-4 overflow-auto flex-1 safe-pb">

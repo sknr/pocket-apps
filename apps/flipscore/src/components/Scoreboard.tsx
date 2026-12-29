@@ -45,6 +45,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
   const [showHistory, setShowHistory] = useState(false);
   const [showBoard, setShowBoard] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({
     top: 60,
@@ -85,6 +86,11 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
 
   function handleResetScores() {
     setShowMenu(false);
+    setShowResetConfirm(true);
+  }
+
+  function handleConfirmResetScores() {
+    setShowResetConfirm(false);
     dispatch({ type: 'PLAY_AGAIN' });
   }
 
@@ -441,6 +447,48 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
 
       {/* Rules Modal */}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
+
+      {/* Reset Scores Confirmation Modal */}
+      {showResetConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#134E4A]/55 backdrop-blur-[2px] p-4"
+          onClick={() => setShowResetConfirm(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-label={t.scoreboard.resetConfirmTitle}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs bg-[#FFF8EB] rounded-3xl border-2 border-[#115E59] retro-shadow p-5 animate-pop-in text-center"
+          >
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FFEDD5] border-2 border-[#F97316] mb-3">
+              <RotateCcw className="w-6 h-6 text-[#C2410C]" />
+            </div>
+            <h2 className="font-black text-lg text-[#134E4A] leading-tight">
+              {t.scoreboard.resetConfirmTitle}
+            </h2>
+            <p className="mt-1.5 text-xs font-semibold text-[#0F766E] leading-relaxed">
+              {t.scoreboard.resetConfirmBody}
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm(false)}
+                className="h-11 rounded-xl bg-white border-2 border-[#115E59]/35 font-extrabold text-sm text-[#134E4A] active:translate-y-0.5 transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmResetScores}
+                className="h-11 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-sm transition"
+              >
+                {t.scoreboard.resetConfirmAction}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Winner Modal */}
       {state.showWinner && !showBoard && !showRules && (
