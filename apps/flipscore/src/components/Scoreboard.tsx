@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   CheckCircle2,
+  Globe,
   History,
   MoreVertical,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
   getRankedPlayers,
 } from '../domain/gameReducer';
 import { hasEntryContent } from '../domain/scoring';
+import { useI18n } from '../i18n/I18nContext';
 import { PlayerCard } from './PlayerCard';
 import { CardPickerSheet } from './CardPickerSheet';
 import { FamilyBoardModal } from './FamilyBoardModal';
@@ -31,6 +33,7 @@ type SheetTarget =
   | null;
 
 export function Scoreboard({ state, dispatch }: ScoreboardProps) {
+  const { locale, setLocale, t } = useI18n();
   const [sheetTarget, setSheetTarget] = useState<SheetTarget>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [showBoard, setShowBoard] = useState(false);
@@ -80,10 +83,10 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
             </span>
             <div>
               <h1 className="font-black text-lg text-[#134E4A] leading-tight">
-                Runde {roundNumber}
+                {t.scoreboard.roundTitle(roundNumber)}
               </h1>
               <p className="text-[11px] font-bold text-[#0F766E]">
-                Ziel: {state.targetScore} Punkte
+                {t.scoreboard.targetPoints(state.targetScore)}
               </p>
             </div>
           </div>
@@ -92,7 +95,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
             <button
               type="button"
               onClick={() => setShowHistory(true)}
-              aria-label="Runden-Historie öffnen"
+              aria-label={t.scoreboard.openHistoryAria}
               className="h-10 px-3 rounded-xl bg-white border-2 border-[#115E59] retro-shadow-sm text-[#134E4A] font-extrabold text-xs inline-flex items-center gap-1.5 active:translate-y-0.5 transition"
             >
               <History className="w-4 h-4 text-[#0D9488]" />
@@ -102,7 +105,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
             <button
               type="button"
               onClick={() => setShowMenu((prev) => !prev)}
-              aria-label="Menü öffnen"
+              aria-label={t.scoreboard.openMenuAria}
               className="w-10 h-10 rounded-xl bg-white border-2 border-[#115E59] retro-shadow-sm flex items-center justify-center text-[#134E4A] active:translate-y-0.5 transition"
             >
               <MoreVertical className="w-5 h-5" />
@@ -124,7 +127,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                     className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
                   >
                     <Trophy className="w-4 h-4 text-[#CA8A04]" />
-                    Family Board
+                    {t.common.familyBoard}
                     {state.pastGames.length > 0 && (
                       <span className="ml-auto text-[11px] font-black text-[#0F766E] tabular-nums">
                         {state.pastGames.length}
@@ -138,7 +141,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                     className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] disabled:opacity-40 flex items-center gap-2.5"
                   >
                     <Undo2 className="w-4 h-4 text-[#0D9488]" />
-                    Letzte Runde zurück
+                    {t.scoreboard.undoLastRound}
                   </button>
                   <button
                     type="button"
@@ -146,7 +149,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                     className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
                   >
                     <RotateCcw className="w-4 h-4 text-[#F97316]" />
-                    Punkte zurücksetzen
+                    {t.scoreboard.resetScores}
                   </button>
                   <button
                     type="button"
@@ -154,7 +157,21 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
                     className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5 border-t border-[#115E59]/10"
                   >
                     <Users className="w-4 h-4 text-[#EAB308]" />
-                    Spieler ändern
+                    {t.scoreboard.changePlayers}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocale(locale === 'de' ? 'en' : 'de');
+                      setShowMenu(false);
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5 border-t border-[#115E59]/10"
+                  >
+                    <Globe className="w-4 h-4 text-[#0D9488]" />
+                    {t.common.languageLabel}
+                    <span className="ml-auto text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E]">
+                      {locale}
+                    </span>
                   </button>
                 </div>
               </>
@@ -177,7 +194,7 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
           />
         ))}
         <p className="text-center text-xs font-semibold text-[#0F766E]/65 pt-1">
-          Tippe auf einen Spieler, um die Karten einzutragen.
+          {t.scoreboard.tapPlayerHint}
         </p>
       </main>
 
@@ -196,8 +213,10 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
           >
             <CheckCircle2 className="w-5 h-5" />
             {allEntered
-              ? `Runde ${roundNumber} abschließen`
-              : `Noch ${state.players.length - enteredCount} offen`}
+              ? t.scoreboard.finishRound(roundNumber)
+              : t.scoreboard.remainingPlayers(
+                  state.players.length - enteredCount
+                )}
             <span className="text-xs font-black px-2 py-0.5 rounded-full bg-black/15 tabular-nums">
               {enteredCount}/{state.players.length}
             </span>

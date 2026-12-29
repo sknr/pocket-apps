@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Play, Plus, Sparkles, Target, Trophy, X } from 'lucide-react';
+import { Globe, Play, Plus, Sparkles, Target, Trophy, X } from 'lucide-react';
 import type { CompletedGame } from '../domain/gameReducer';
 import { DEFAULT_TARGET_SCORE, PLAYER_COLORS } from '../domain/scoring';
+import { useI18n } from '../i18n/I18nContext';
 import { FamilyBoardModal } from './FamilyBoardModal';
 
 interface SetupScreenProps {
@@ -21,6 +22,7 @@ export function SetupScreen({
   onDeletePastGame,
   onClearPastGames,
 }: SetupScreenProps) {
+  const { locale, setLocale, t } = useI18n();
   const [names, setNames] = useState<string[]>(() =>
     savedNames.length >= 2 ? savedNames.slice(0, 4) : ['', '']
   );
@@ -67,7 +69,7 @@ export function SetupScreen({
     const cleaned = names.map((n) => n.trim()).filter(Boolean);
 
     if (cleaned.length < 2) {
-      setError('Bitte gib mindestens 2 Spielernamen ein.');
+      setError(t.setup.minPlayersError);
       return;
     }
 
@@ -75,7 +77,7 @@ export function SetupScreen({
     for (const name of cleaned) {
       const key = name.toLowerCase();
       if (seen.has(key)) {
-        setError(`Der Name „${name}“ kommt doppelt vor.`);
+        setError(t.setup.duplicateNameError(name));
         return;
       }
       seen.add(key);
@@ -106,21 +108,32 @@ export function SetupScreen({
             </span>
           </div>
           <p className="mt-2 sm:mt-3 text-xs sm:text-sm font-semibold text-[#0F766E]">
-            FlipScore · Der schnelle Punkte-Tracker
+            {t.setup.tagline}
           </p>
-          <button
-            type="button"
-            onClick={() => setShowBoard(true)}
-            className="mt-2 sm:mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#134E4A] hover:bg-[#FEFCE8] active:translate-y-0.5 transition"
-          >
-            <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
-            Family Board
-            {pastGames.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[#FEF08A] text-[#713F12] text-[10px] font-black tabular-nums leading-none">
-                {pastGames.length}
-              </span>
-            )}
-          </button>
+          <div className="mt-2 sm:mt-3 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowBoard(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#134E4A] hover:bg-[#FEFCE8] active:translate-y-0.5 transition"
+            >
+              <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
+              {t.common.familyBoard}
+              {pastGames.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#FEF08A] text-[#713F12] text-[10px] font-black tabular-nums leading-none">
+                  {pastGames.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale(locale === 'de' ? 'en' : 'de')}
+              aria-label={t.common.switchLanguageAria}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border-2 border-[#115E59] retro-shadow-sm text-xs font-extrabold text-[#0F766E] hover:bg-[#F0FDFA] active:translate-y-0.5 transition"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="uppercase">{locale}</span>
+            </button>
+          </div>
         </header>
 
         <form
@@ -131,7 +144,7 @@ export function SetupScreen({
           <section className="bg-white rounded-3xl border-2 border-[#115E59] retro-shadow p-3.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-[#134E4A]">
-                Spieler ({names.filter((n) => n.trim()).length}/8)
+                {t.setup.playersCount(names.filter((n) => n.trim()).length, 8)}
               </h2>
               {names.length < 8 && (
                 <button
@@ -140,7 +153,7 @@ export function SetupScreen({
                   className="inline-flex items-center gap-1 text-xs font-extrabold px-3 py-1.5 rounded-xl bg-[#CCFBF1] text-[#0F766E] border-2 border-[#0D9488] hover:bg-[#99F6E4] active:translate-y-0.5 transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Spieler
+                  {t.setup.addPlayer}
                 </button>
               )}
             </div>
@@ -161,14 +174,14 @@ export function SetupScreen({
                     type="text"
                     value={name}
                     onChange={(e) => updateName(idx, e.target.value)}
-                    placeholder={`Spieler ${idx + 1}`}
+                    placeholder={t.setup.playerPlaceholder(idx + 1)}
                     maxLength={18}
                     className="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-[#FFF8EB] border-2 border-[#0D9488]/40 focus:border-[#0D9488] focus:bg-white focus:outline-none text-base font-bold text-[#134E4A] placeholder:text-[#0F766E]/40 transition"
                   />
                   <button
                     type="button"
                     onClick={() => removePlayerSlot(idx)}
-                    aria-label={`Spieler ${idx + 1} entfernen`}
+                    aria-label={t.setup.removePlayerAria(idx + 1)}
                     className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-[#0F766E]/60 hover:text-[#DC2626] hover:bg-[#FEE2E2] transition"
                   >
                     <X className="w-4 h-4" />
@@ -181,7 +194,7 @@ export function SetupScreen({
             {availableSavedNames.length > 0 && names.length < 8 && (
               <div className="pt-2 border-t-2 border-dashed border-[#0D9488]/20">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]/70 mb-2">
-                  Zuletzt gespielt
+                  {t.setup.recentlyPlayed}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {availableSavedNames.map((saved) => (
@@ -211,7 +224,7 @@ export function SetupScreen({
             <div className="flex items-center gap-2">
               <Target className="w-4 h-4 text-[#F97316]" />
               <h2 className="text-base font-extrabold text-[#134E4A]">
-                Zielpunktzahl
+                {t.setup.targetScore}
               </h2>
             </div>
 
@@ -240,7 +253,7 @@ export function SetupScreen({
 
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#0F766E]/80">
-                Oder eigenes Ziel:
+                {t.setup.customTarget}
               </span>
               <input
                 type="number"
@@ -261,11 +274,11 @@ export function SetupScreen({
               className="w-full h-13 sm:h-14 rounded-2xl bg-[#F97316] hover:bg-[#EA580C] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-lg flex items-center justify-center gap-2 transition"
             >
               <Play className="w-5 h-5 fill-current" />
-              Spiel starten
+              {t.setup.startGame}
             </button>
             <p className="mt-2 text-center text-[11px] font-semibold text-[#0F766E]/70 flex items-center justify-center gap-1">
               <Sparkles className="w-3 h-3 text-[#EAB308]" />
-              Alles wird automatisch auf deinem Gerät gespeichert
+              {t.setup.autoSavedHint}
             </p>
           </div>
         </form>

@@ -1,14 +1,14 @@
 ---
 type: Fact
 title: "FlipScore Mini-App Overview & Rules"
-description: "FlipScore (apps/flipscore) is a German mobile-first Flip 7 score tracker PWA using custom retro card buttons, exact Flip 7 scoring rules, and isolated storage/cache prefixes."
+description: "FlipScore (apps/flipscore) is a bilingual (DE/EN) mobile-first Flip 7 score tracker PWA using custom retro card buttons, exact Flip 7 scoring rules, Family Board stats, and isolated storage/cache prefixes."
 tags: [flipscore, flip7, scoring, ui, pwa]
-generated: { by: agent/mcp, at: "2026-12-26T09:43:20Z" }
+generated: { by: agent/mcp, at: "2026-12-29T07:10:32Z" }
 status: stable
 ---
 
 ## Overview
-**FlipScore** (`apps/flipscore/`, package `@pocket-apps/flipscore`) is the first mini-app in the **pocket-apps** monorepo: a German-language, mobile-first score tracker for the card game *Flip 7*.
+**FlipScore** (`apps/flipscore/`, package `@pocket-apps/flipscore`) is the first mini-app in the **pocket-apps** monorepo: a bilingual (DE/EN), mobile-first score tracker for the card game *Flip 7*.
 
 ## Scoring Rules (`src/domain/scoring.ts`)
 - Unique number cards `0–12` (max. 7 per round)
@@ -20,13 +20,15 @@ status: stable
 ## UI & Visual Design
 - Flip-7-Retro palette: warm cream (`#FFF8EB`), teal (`#0D9488` / `#115E59`), coral (`#F97316`), sunny yellow (`#FACC15`).
 - Custom CSS/HTML playing-card buttons (`FlipCardButton.tsx`) are used instead of copyrighted original card scans.
-- Flow: `SetupScreen` -> `Scoreboard` (`PlayerCard` list) -> `CardPickerSheet` bottom sheet -> `HistoryModal` (editable cells) / `WinnerModal`.
+- Flow: `SetupScreen` -> `Scoreboard` (`PlayerCard` list) -> `CardPickerSheet` bottom sheet -> `HistoryModal` (editable cells) / `FamilyBoardModal` / `WinnerModal`.
+- **i18n (`src/i18n/`):** Zero-dependency `de`/`en` dictionaries via `I18nProvider` & `useI18n()`, auto-detected from `navigator.languages` (fallback `en`), manual toggle on `SetupScreen` and `Scoreboard` menu.
 
 ## PWA Isolation
 - Vite `base: './'`, manifest `scope: './'` and `start_url: './'`
 - Service Worker cache prefix: `flipscore-`
-- `localStorage` key: `flipscore:v1`
+- `localStorage` keys: `flipscore:v1` (game state + past games), `flipscore:lang` (selected locale)
 
 ## Related
 - [decisions/monorepo-bun-workspaces](../decisions/monorepo-bun-workspaces.md): First mini-app hosted in the Bun Workspaces monorepo under apps/flipscore/
 - [decisions/zero-dep-service-worker](../decisions/zero-dep-service-worker.md): Generates the isolated flipscore- Service Worker for offline PWA support
+- [decisions/default-i18n-standard](../decisions/default-i18n-standard.md): Implements the zero-dependency DE/EN i18n standard with flipscore:lang persistence

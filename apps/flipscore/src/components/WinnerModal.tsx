@@ -1,5 +1,6 @@
 import { Crown, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import type { RankedPlayer } from '../domain/gameReducer';
+import { useI18n } from '../i18n/I18nContext';
 
 interface WinnerModalProps {
   rankedPlayers: RankedPlayer[];
@@ -18,6 +19,7 @@ export function WinnerModal({
   onBackToSetup,
   onOpenBoard,
 }: WinnerModalProps) {
+  const { t } = useI18n();
   const sorted = [...rankedPlayers].sort(
     (a, b) => a.rank - b.rank || b.score - a.score
   );
@@ -29,7 +31,7 @@ export function WinnerModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Spielende"
+        aria-label={t.winner.dialogAria}
         className="w-full max-w-sm bg-[#FFF8EB] rounded-3xl border-2 border-[#115E59] retro-shadow p-5 animate-pop-in flex flex-col gap-4"
       >
         {/* Trophy Header */}
@@ -38,11 +40,11 @@ export function WinnerModal({
             <Trophy className="w-9 h-9 text-[#854D0E]" />
           </div>
           <h2 className="text-2xl font-black text-[#134E4A]">
-            {isTie ? 'Gleichstand!' : `${winners[0]?.name} gewinnt!`}
+            {isTie ? t.winner.tie : t.winner.wins(winners[0]?.name ?? '')}
           </h2>
           <p className="text-xs font-bold text-[#0F766E] mt-0.5 flex items-center justify-center gap-1">
             <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
-            Nach {roundCount} {roundCount === 1 ? 'Runde' : 'Runden'}
+            {t.winner.afterRounds(roundCount)}
           </p>
         </div>
 
@@ -93,7 +95,7 @@ export function WinnerModal({
             className="w-full h-12 rounded-2xl bg-[#F97316] text-white border-2 border-[#9A3412] retro-shadow-coral retro-press font-black text-base flex items-center justify-center gap-2 transition"
           >
             <RotateCcw className="w-4 h-4" />
-            Nochmal spielen
+            {t.winner.playAgain}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -101,14 +103,14 @@ export function WinnerModal({
               onClick={onContinue}
               className="h-11 rounded-xl bg-white border-2 border-[#115E59] text-[#134E4A] font-extrabold text-sm active:translate-y-0.5 transition"
             >
-              Weiter spielen
+              {t.winner.continuePlaying}
             </button>
             <button
               type="button"
               onClick={onBackToSetup}
               className="h-11 rounded-xl bg-[#CCFBF1] border-2 border-[#0D9488] text-[#0F766E] font-extrabold text-sm active:translate-y-0.5 transition"
             >
-              Neue Spieler
+              {t.winner.newPlayers}
             </button>
           </div>
           <button
@@ -117,7 +119,7 @@ export function WinnerModal({
             className="w-full h-10 rounded-xl bg-[#FEFCE8] border-2 border-[#CA8A04]/60 text-[#854D0E] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 active:translate-y-0.5 transition"
           >
             <Trophy className="w-3.5 h-3.5 text-[#CA8A04]" />
-            Family Board ansehen
+            {t.winner.viewFamilyBoard}
           </button>
         </div>
       </div>

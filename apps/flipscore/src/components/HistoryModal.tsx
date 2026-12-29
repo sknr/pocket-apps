@@ -1,6 +1,7 @@
 import { History, X } from 'lucide-react';
 import { type GameState, getPlayerScore } from '../domain/gameReducer';
 import { calculateRoundScore } from '../domain/scoring';
+import { useI18n } from '../i18n/I18nContext';
 
 interface HistoryModalProps {
   state: GameState;
@@ -13,6 +14,7 @@ export function HistoryModal({
   onEditCell,
   onClose,
 }: HistoryModalProps) {
+  const { t } = useI18n();
   return (
     <div
       className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-[#134E4A]/50 backdrop-blur-[2px] p-0 sm:p-4"
@@ -21,7 +23,7 @@ export function HistoryModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Runden-Historie"
+        aria-label={t.history.title}
         className="w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] animate-sheet-up max-h-[82dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -29,13 +31,13 @@ export function HistoryModal({
           <div className="flex items-center gap-2">
             <History className="w-5 h-5 text-[#0D9488]" />
             <h2 className="font-black text-lg text-[#134E4A]">
-              Runden-Historie
+              {t.history.title}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={t.common.close}
             className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center"
           >
             <X className="w-5 h-5" />
@@ -45,19 +47,19 @@ export function HistoryModal({
         <div className="p-4 overflow-auto flex-1 safe-pb">
           {state.rounds.length === 0 ? (
             <div className="text-center py-10 text-[#0F766E]/75 font-bold text-sm">
-              Noch keine abgeschlossenen Runden.
+              {t.history.empty}
             </div>
           ) : (
             <>
               <p className="text-[11px] font-bold text-[#0F766E]/75 mb-2.5">
-                Tippe auf einen Wert, um ihn nachträglich zu korrigieren.
+                {t.history.editHint}
               </p>
               <div className="overflow-x-auto rounded-2xl border-2 border-[#115E59] bg-white">
                 <table className="w-full border-collapse text-sm tabular-nums">
                   <thead>
                     <tr className="bg-[#CCFBF1] border-b-2 border-[#115E59]">
                       <th className="py-2.5 px-3 text-left font-black text-[#134E4A] sticky left-0 bg-[#CCFBF1] z-10">
-                        Rd.
+                        {t.history.roundShort}
                       </th>
                       {state.players.map((player) => (
                         <th

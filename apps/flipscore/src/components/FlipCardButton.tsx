@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
 const CARD_THEMES: Record<number, { bg: string; tint: string; ink: string }> = {
   0: { bg: '#475569', tint: '#F1F5F9', ink: '#334155' },
@@ -29,6 +30,7 @@ export function FlipCardButton({
   disabled = false,
   onClick,
 }: FlipCardButtonProps) {
+  const { t } = useI18n();
   const theme = CARD_THEMES[value] ?? CARD_THEMES[3];
 
   return (
@@ -37,7 +39,7 @@ export function FlipCardButton({
       disabled={disabled}
       onClick={onClick}
       aria-pressed={selected}
-      aria-label={`Karte ${value}`}
+      aria-label={t.cardPicker.cardAria(value)}
       className={`relative h-[4.25rem] rounded-xl p-[3px] border-2 transition select-none active:translate-y-0.5 ${
         selected
           ? 'bg-[#FFFDF7] border-[#115E59] shadow-[0_3px_0_#115E59] -translate-y-0.5 ring-2 ring-[#FACC15]'

@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { type CompletedGame, getFamilyStats } from '../domain/gameReducer';
+import { useI18n } from '../i18n/I18nContext';
+import type { Locale } from '../i18n/translations';
 
 interface FamilyBoardModalProps {
   pastGames: CompletedGame[];
@@ -20,10 +22,10 @@ interface FamilyBoardModalProps {
 
 type BoardTab = 'ranking' | 'games';
 
-function formatGameDate(iso: string): string {
+function formatGameDate(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('de-DE', {
+  return new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
@@ -38,6 +40,7 @@ export function FamilyBoardModal({
   onClearAll,
   onClose,
 }: FamilyBoardModalProps) {
+  const { locale, t } = useI18n();
   const [tab, setTab] = useState<BoardTab>('ranking');
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -53,7 +56,7 @@ export function FamilyBoardModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Family Board"
+        aria-label={t.familyBoard.dialogAria}
         className="w-full max-w-lg bg-[#FFF8EB] rounded-t-3xl sm:rounded-3xl border-2 border-[#115E59] animate-sheet-up max-h-[85dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -65,18 +68,17 @@ export function FamilyBoardModal({
             </span>
             <div>
               <h2 className="font-black text-lg text-[#134E4A] leading-tight">
-                Family Board
+                {t.common.familyBoard}
               </h2>
               <p className="text-[11px] font-bold text-[#0F766E]">
-                {pastGames.length}{' '}
-                {pastGames.length === 1 ? 'Partie' : 'Partien'} gespeichert
+                {t.familyBoard.savedGames(pastGames.length)}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={t.common.close}
             className="w-9 h-9 rounded-xl bg-[#FFF8EB] border-2 border-[#115E59]/25 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5 text-[#134E4A]" />
@@ -97,7 +99,7 @@ export function FamilyBoardModal({
                 }`}
               >
                 <Crown className="w-3.5 h-3.5 text-[#CA8A04]" />
-                Rangliste
+                {t.familyBoard.tabRanking}
               </button>
               <button
                 type="button"
@@ -109,7 +111,7 @@ export function FamilyBoardModal({
                 }`}
               >
                 <History className="w-3.5 h-3.5 text-[#0D9488]" />
-                Partien ({pastGames.length})
+                {t.familyBoard.tabGames(pastGames.length)}
               </button>
             </div>
           </div>
@@ -123,11 +125,10 @@ export function FamilyBoardModal({
                 <Trophy className="w-7 h-7 text-[#A16207]" />
               </div>
               <p className="font-black text-base text-[#134E4A]">
-                Noch keine abgeschlossenen Partien
+                {t.familyBoard.emptyTitle}
               </p>
               <p className="mt-1 text-xs font-semibold text-[#0F766E]/80">
-                Sobald eine Runde die Zielpunktzahl erreicht, wird die Partie
-                automatisch hier gespeichert.
+                {t.familyBoard.emptyDescription}
               </p>
             </div>
           ) : tab === 'ranking' ? (
@@ -136,7 +137,7 @@ export function FamilyBoardModal({
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-white rounded-2xl border-2 border-[#115E59]/25 p-2.5 text-center">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]/75">
-                    Partien
+                    {t.familyBoard.statGames}
                   </p>
                   <p className="text-lg font-black text-[#134E4A] tabular-nums leading-tight">
                     {pastGames.length}
@@ -144,7 +145,7 @@ export function FamilyBoardModal({
                 </div>
                 <div className="bg-white rounded-2xl border-2 border-[#115E59]/25 p-2.5 text-center">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]/75">
-                    Spieler
+                    {t.familyBoard.statPlayers}
                   </p>
                   <p className="text-lg font-black text-[#134E4A] tabular-nums leading-tight">
                     {stats.length}
@@ -152,7 +153,7 @@ export function FamilyBoardModal({
                 </div>
                 <div className="bg-white rounded-2xl border-2 border-[#115E59]/25 p-2.5 text-center">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]/75">
-                    Rekord
+                    {t.familyBoard.statRecord}
                   </p>
                   <p className="text-lg font-black text-[#F97316] tabular-nums leading-tight">
                     {highestScore}
@@ -192,12 +193,14 @@ export function FamilyBoardModal({
                           {player.name}
                         </span>
                         <span className="font-black text-sm text-[#0D9488] tabular-nums shrink-0">
-                          {player.wins} {player.wins === 1 ? 'Sieg' : 'Siege'}
+                          {t.familyBoard.winsCount(player.wins)}
                         </span>
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-bold text-[#0F766E]/80 tabular-nums">
-                        <span>{player.gamesPlayed} Sp.</span>
+                        <span>
+                          {t.familyBoard.gamesShort(player.gamesPlayed)}
+                        </span>
                         <span>{player.winRate}%</span>
                         <span>Ø {player.avgScore}</span>
                         <span className="inline-flex items-center gap-0.5 text-[#EA580C]">
@@ -231,19 +234,16 @@ export function FamilyBoardModal({
                 >
                   <div className="px-3.5 py-2 bg-[#CCFBF1]/60 border-b border-[#115E59]/15 flex items-center justify-between gap-2">
                     <div className="text-[11px] font-extrabold text-[#0F766E] truncate">
-                      <span>{formatGameDate(game.playedAt)}</span>
+                      <span>{formatGameDate(game.playedAt, locale)}</span>
                       <span className="mx-1.5 opacity-40">·</span>
-                      <span>
-                        {game.roundCount}{' '}
-                        {game.roundCount === 1 ? 'Rd.' : 'Rdn.'}
-                      </span>
+                      <span>{t.familyBoard.roundsShort(game.roundCount)}</span>
                       <span className="mx-1.5 opacity-40">·</span>
-                      <span>Ziel {game.targetScore}</span>
+                      <span>{t.familyBoard.targetShort(game.targetScore)}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => onDeleteGame(game.id)}
-                      aria-label="Partie löschen"
+                      aria-label={t.familyBoard.deleteGameAria}
                       className="w-7 h-7 rounded-lg flex items-center justify-center text-[#0F766E]/60 hover:text-[#DC2626] hover:bg-[#FEE2E2] shrink-0 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -290,19 +290,19 @@ export function FamilyBoardModal({
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E]/75 hover:text-[#DC2626] px-2.5 py-1.5 rounded-xl transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Alle Partien löschen
+                    {t.familyBoard.clearAll}
                   </button>
                 ) : (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-[#B91C1C]">
-                      Wirklich alle löschen?
+                      {t.familyBoard.confirmClearAll}
                     </span>
                     <button
                       type="button"
                       onClick={() => setConfirmClear(false)}
                       className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-[#115E59]/30 text-[#134E4A]"
                     >
-                      Abbrechen
+                      {t.common.cancel}
                     </button>
                     <button
                       type="button"
@@ -312,7 +312,7 @@ export function FamilyBoardModal({
                       }}
                       className="text-xs font-black px-2.5 py-1 rounded-lg bg-[#DC2626] text-white"
                     >
-                      Löschen
+                      {t.common.delete}
                     </button>
                   </div>
                 )}

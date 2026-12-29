@@ -5,6 +5,7 @@ import {
   calculateRoundScore,
   hasEntryContent,
 } from '../domain/scoring';
+import { useI18n } from '../i18n/I18nContext';
 
 interface PlayerCardProps {
   player: RankedPlayer;
@@ -19,6 +20,7 @@ export function PlayerCard({
   currentEntry,
   onSelect,
 }: PlayerCardProps) {
+  const { t } = useI18n();
   const hasEntry = hasEntryContent(currentEntry);
   const breakdown = currentEntry ? calculateRoundScore(currentEntry) : null;
   const progress = Math.min(
@@ -55,7 +57,7 @@ export function PlayerCard({
           {player.isLeader && (
             <span
               className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#FACC15] border-2 border-[#A16207] flex items-center justify-center shadow-xs"
-              title="Führend"
+              title={t.playerCard.leaderTitle}
             >
               <Crown className="w-3.5 h-3.5 text-[#854D0E] fill-[#FEF08A]" />
             </span>
@@ -92,9 +94,7 @@ export function PlayerCard({
           </div>
 
           <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-[#0F766E]/75">
-            <span>
-              {progress}% bis {targetScore}
-            </span>
+            <span>{t.playerCard.progressToTarget(progress, targetScore)}</span>
             {hasEntry && breakdown && breakdown.total > 0 && (
               <span className="text-[#0F766E] tabular-nums">
                 → {projectedScore}

@@ -1,3 +1,8 @@
+## 2026-12-29
+* **Update** [2026-12-29T07:10:32Z]: Updated concept `facts/flipscore-app.md`. — Document DE/EN i18n support and flipscore:lang storage key
+* **Update** [2026-12-29T07:10:32Z]: Updated concept `decisions/default-web-app-stack.md`. — Update default language standard from German-only to bilingual DE/EN i18n
+* **Creation** [2026-12-29T07:10:26Z]: Documented concept `decisions/default-i18n-standard.md` (Default Zero-Dependency DE/EN i18n Standard). — Establish zero-dependency DE/EN i18n standard for all mini web apps
+
 ## 2026-12-26
 * **Update** [2026-12-26T09:43:20Z]: Updated concept `facts/flipscore-app.md`. — Rename monorepo package scope to @pocket-apps/flipscore
 * **Relate** [2026-12-26T09:39:54Z]: Linked `decisions/default-web-app-stack.md` to `decisions/tooling-biome-vitest-bun.md` (Uses Bun, Biome, Vitest, and bun audit via make check).

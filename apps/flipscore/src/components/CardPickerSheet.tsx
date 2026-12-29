@@ -9,6 +9,7 @@ import {
   createEmptyRoundEntry,
 } from '../domain/scoring';
 import type { Player } from '../domain/gameReducer';
+import { useI18n } from '../i18n/I18nContext';
 import { FlipCardButton } from './FlipCardButton';
 
 interface CardPickerSheetProps {
@@ -30,6 +31,7 @@ export function CardPickerSheet({
   onClear,
   onClose,
 }: CardPickerSheetProps) {
+  const { t } = useI18n();
   const [entry, setEntry] = useState<RoundEntry>(() =>
     initialEntry
       ? {
@@ -122,7 +124,7 @@ export function CardPickerSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Punkte für ${player.name} in Runde ${roundNumber}`}
+        aria-label={t.cardPicker.sheetAria(player.name, roundNumber)}
         className="w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] animate-sheet-up flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -145,15 +147,15 @@ export function CardPickerSheet({
                 {player.name}
               </h2>
               <p className="text-[11px] font-bold text-[#0F766E]">
-                Runde {roundNumber}
-                {isEditingHistory ? ' · Korrektur' : ''}
+                {t.cardPicker.roundLabel(roundNumber)}
+                {isEditingHistory ? t.cardPicker.correctionSuffix : ''}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={t.common.close}
             className="w-9 h-9 rounded-xl bg-white border-2 border-[#115E59]/30 flex items-center justify-center text-[#134E4A] active:scale-95 transition"
           >
             <X className="w-5 h-5" />
@@ -188,7 +190,10 @@ export function CardPickerSheet({
                         : 'text-[#0F766E]'
                   }`}
                 >
-                  {entry.numberCards.length}/{FLIP7_CARD_COUNT} Zahlenkarten
+                  {t.cardPicker.numberCardsCount(
+                    entry.numberCards.length,
+                    FLIP7_CARD_COUNT
+                  )}
                 </span>
               </div>
               <p
@@ -222,7 +227,7 @@ export function CardPickerSheet({
           {/* Number Cards 0-12 */}
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E] mb-1.5">
-              Zahlenkarten (0–12)
+              {t.cardPicker.numberCardsHeading}
             </p>
             <div
               className={`grid grid-cols-5 gap-2 transition-opacity ${
@@ -254,7 +259,7 @@ export function CardPickerSheet({
                 }`}
               >
                 <Skull className="w-4 h-4" />
-                Bust (0)
+                {t.cardPicker.bustLabel}
               </button>
             </div>
           </div>
@@ -262,7 +267,7 @@ export function CardPickerSheet({
           {/* Modifier Cards */}
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E] mb-1.5">
-              Modifikatoren
+              {t.cardPicker.modifiersHeading}
             </p>
             <div
               className={`grid grid-cols-6 gap-1.5 transition-opacity ${
@@ -306,11 +311,11 @@ export function CardPickerSheet({
           <button
             type="button"
             onClick={handleReset}
-            aria-label="Auswahl zurücksetzen"
+            aria-label={t.cardPicker.resetAria}
             className="h-13 px-4 rounded-2xl bg-white border-2 border-[#115E59]/40 text-[#0F766E] font-extrabold flex items-center justify-center gap-1.5 active:translate-y-0.5 transition"
           >
             <RotateCcw className="w-4 h-4" />
-            <span className="text-sm">Reset</span>
+            <span className="text-sm">{t.common.reset}</span>
           </button>
 
           <button
@@ -324,8 +329,8 @@ export function CardPickerSheet({
           >
             <Check className="w-5 h-5" />
             {entry.isBust
-              ? 'Bust speichern (0)'
-              : `Übernehmen (+${breakdown.total})`}
+              ? t.cardPicker.saveBust
+              : t.cardPicker.savePoints(breakdown.total)}
           </button>
         </div>
       </div>

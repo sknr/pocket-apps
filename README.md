@@ -1,92 +1,93 @@
 # Pocket Apps
 
-Eine Sammlung schlichter, mobiler **Offline-PWAs** in einem schlanken **Bun-Workspaces-Monorepo**.  
-Jede Mini-App liegt isoliert unter `apps/<name>/`, teilt sich aber einen gemeinsamen `node_modules/`-Ordner sowie zentrale Lint-, Format-, Test- und Audit-Tools im Root.
+A collection of minimalist, mobile-first **offline PWAs** in a lightweight **Bun Workspaces monorepo**.  
+Each mini-app lives isolated under `apps/<name>/`, sharing a single root `node_modules/` and centralized lint, format, test, and audit tooling.
 
 **Live (GitHub Pages):** [https://sknr.github.io/pocket-apps/](https://sknr.github.io/pocket-apps/)
 
 ---
 
-## Enthaltene Apps
+## Included Apps
 
-| App | Beschreibung | Live | Pfad |
+| App | Description | Live | Path |
 | --- | --- | --- | --- |
-| **FlipScore** | Mobile-First Karten-Punkte-Tracker für *Flip 7* (Retro-Spielkarten `0–12`, `×2`, `+2..+10`, automatischer `Flip 7! +15`-Bonus, `Bust`, Runden-Historie, Sieger-Banner) | [flipscore/](https://sknr.github.io/pocket-apps/flipscore/) | [`apps/flipscore/`](./apps/flipscore/) |
+| **FlipScore** | Mobile-first score tracker for *Flip 7* (retro playing cards `0–12`, `×2`, `+2..+10`, automatic `Flip 7! +15` bonus, `Bust`, round history, Family Board stats, winner modal, bilingual `DE`/`EN`) | [flipscore/](https://sknr.github.io/pocket-apps/flipscore/) | [`apps/flipscore/`](./apps/flipscore/) |
 
 ---
 
-## Projektstruktur
+## Project Structure
 
 ```text
-├── package.json                  # Bun Workspaces ("apps/*") & zentrale Scripts
-├── bun.lock                      # Eine Lockfile für alle Apps
-├── biome.json                    # Zentrales Formatting & Linting (Biome)
-├── Makefile                      # Kurze Befehle für Entwicklung & Checks
+├── package.json                  # Bun Workspaces ("apps/*") & shared scripts
+├── bun.lock                      # Single lockfile for all apps
+├── biome.json                    # Shared formatting & linting (Biome)
+├── Makefile                      # Short commands for dev & checks
 ├── portal/
-│   └── index.html                # Übersichtsseite mit Links zu allen Pocket Apps
+│   └── index.html                # Overview page linking to all Pocket Apps
 ├── apps/
-│   └── flipscore/                # Eigenständige Offline-PWA
-│       ├── package.json          # @mini-apps/flipscore
-│       ├── vite.config.ts        # base: './' + Service-Worker-Generator
+│   └── flipscore/                # Standalone offline PWA
+│       ├── package.json          # @pocket-apps/flipscore
+│       ├── vite.config.ts        # base: './' + service worker generator
 │       ├── public/               # icon.svg & manifest.webmanifest
-│       └── src/                  # React + TypeScript + Tailwind + Vitest
-└── .github/workflows/deploy.yml  # Automatischer Build & Deploy zu GitHub Pages
+│       └── src/                  # React + TypeScript + Tailwind + Vitest + i18n
+└── .github/workflows/deploy.yml  # Automated build & deploy to GitHub Pages
 ```
 
 ---
 
-## Entwicklung
+## Development
 
-Voraussetzung: **[Bun](https://bun.sh/)** (`>= 1.2`)
+Requirement: **[Bun](https://bun.sh/)** (`>= 1.2`)
 
 ```bash
-make install          # Abhängigkeiten für alle Workspaces installieren
-make dev              # FlipScore Dev-Server starten (im WLAN erreichbar via --host)
-make dev APP=<name>   # Eine andere Mini-App starten
-make build            # Portal + alle Apps nach dist/ bauen
-make preview          # Gebautes Portal + Apps lokal vorschauen (dist/)
-make preview-app      # Einzelne gebaute App lokal vorschauen (APP=flipscore)
+make install          # Install dependencies for all workspaces
+make dev              # Start FlipScore dev server (LAN-accessible via --host)
+make dev APP=<name>   # Start another mini-app
+make build            # Build portal + all apps into dist/
+make preview          # Preview built portal + apps locally (dist/)
+make preview-app      # Preview a single built app locally (APP=flipscore)
 make check            # format-check + lint + test + vulncheck
-make format           # Code automatisch mit Biome formatieren
-make clean            # Build-Artefakte entfernen
+make format           # Auto-format code with Biome
+make clean            # Remove build artifacts
 ```
 
 ---
 
-## Neue Mini-App hinzufügen
+## Adding a New Mini-App
 
-1. Neuen Ordner `apps/<app-name>/` mit eigenem `package.json` (`"name": "@pocket-apps/<app-name>"`), `vite.config.ts`, `index.html`, `public/` und `src/` anlegen.
-2. **Wichtig für mehrere PWAs unter einer Domain (Isolation):**
-   - `base: './'` in `vite.config.ts` setzen
-   - `"start_url": "./"` und `"scope": "./"` in `public/manifest.webmanifest`
-   - Eigenen Service-Worker-Cache-Präfix verwenden (z. B. `<app-name>-`)
-   - Eigenen `localStorage`-Key-Präfix verwenden (z. B. `<app-name>:v1`)
-3. Eine neue Kachel in `portal/index.html` ergänzen (`href="./<app-name>/"`).
-4. `make install && make check && make build` ausführen.
+1. Create `apps/<app-name>/` with its own `package.json` (`"name": "@pocket-apps/<app-name>"`), `vite.config.ts`, `index.html`, `public/`, and `src/`.
+2. **Important for hosting multiple PWAs under one domain (isolation):**
+   - Set `base: './'` in `vite.config.ts`
+   - Set `"start_url": "./"` and `"scope": "./"` in `public/manifest.webmanifest`
+   - Use a unique service worker cache prefix (e.g. `<app-name>-`)
+   - Use unique `localStorage` key prefixes (e.g. `<app-name>:v1`, `<app-name>:lang`)
+3. Add zero-dependency bilingual i18n (`de` / `en`) in `src/i18n/` with browser auto-detection and `en` fallback.
+4. Add a new card in `portal/index.html` (`href="./<app-name>/"`).
+5. Run `make install && make check && make build`.
 
 ---
 
 ## Deployment (GitHub Pages)
 
-Erreichbar unter:
+Available at:
 - **Portal:** [https://sknr.github.io/pocket-apps/](https://sknr.github.io/pocket-apps/)
 - **FlipScore:** [https://sknr.github.io/pocket-apps/flipscore/](https://sknr.github.io/pocket-apps/flipscore/)
-- *(Jede weitere App liegt unter `https://sknr.github.io/pocket-apps/<app-name>/`.)*
+- *(Every additional app is served at `https://sknr.github.io/pocket-apps/<app-name>/`.)*
 
-Der Workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) baut bei jedem Push auf `main`:
+The workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on every push to `main`:
 1. `bun install --frozen-lockfile`
-2. Alle Checks (`format:check`, `lint`, `test`, `vulncheck`)
-3. `bun run build` (kopiert `portal/` → `dist/` und jedes `apps/<name>/dist/` → `dist/<name>/`)
-4. Veröffentlicht `dist/` via GitHub Pages.
+2. All checks (`format:check`, `lint`, `test`, `vulncheck`)
+3. `bun run build` (copies `portal/` → `dist/` and each `apps/<name>/dist/` → `dist/<name>/`)
+4. Publishes `dist/` via GitHub Pages.
 
-In den GitHub-Repository-Einstellungen einmalig unter **Settings → Pages → Source** auf **GitHub Actions** umstellen.
-*(Bei GitHub Free muss das Repository für GitHub Pages öffentlich sein.)*
+Enable GitHub Pages once in repository settings under **Settings → Pages → Source → GitHub Actions**.  
+*(On GitHub Free, the repository must be public for GitHub Pages.)*
 
 ---
 
-## Auf dem Handy installieren
+## Installing on Mobile
 
-- **iPhone / iPad (Safari):** URL öffnen → Teilen-Symbol → **„Zum Home-Bildschirm“**
-- **Android (Chrome):** URL öffnen → Menü (`⋮`) → **„App installieren“**
+- **iPhone / iPad (Safari):** Open the URL → Share icon → **Add to Home Screen**
+- **Android (Chrome):** Open the URL → Menu (`⋮`) → **Install app**
 
-Dank Service Worker läuft jede App danach **vollständig offline** ohne laufenden Server; Spielstände werden lokal im Browser (`localStorage`) gespeichert.
+Thanks to the service worker, every app runs **fully offline** without a server; state and stats are stored locally in the browser (`localStorage`).
