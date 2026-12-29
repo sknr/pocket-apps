@@ -1,20 +1,34 @@
 import { Check } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 
-const CARD_THEMES: Record<number, { bg: string; tint: string; ink: string }> = {
-  0: { bg: '#475569', tint: '#F1F5F9', ink: '#334155' },
-  1: { bg: '#0284C7', tint: '#E0F2FE', ink: '#0369A1' },
-  2: { bg: '#16A34A', tint: '#DCFCE7', ink: '#15803D' },
-  3: { bg: '#0D9488', tint: '#CCFBF1', ink: '#0F766E' },
-  4: { bg: '#EA580C', tint: '#FFEDD5', ink: '#C2410C' },
-  5: { bg: '#E11D48', tint: '#FFE4E6', ink: '#BE123C' },
-  6: { bg: '#9333EA', tint: '#F3E8FF', ink: '#7E22CE' },
-  7: { bg: '#EAB308', tint: '#FEF9C3', ink: '#854D0E' },
-  8: { bg: '#0891B2', tint: '#CFFAFE', ink: '#0E7490' },
-  9: { bg: '#059669', tint: '#D1FAE5', ink: '#047857' },
-  10: { bg: '#4F46E5', tint: '#E0E7FF', ink: '#4338CA' },
-  11: { bg: '#DB2777', tint: '#FCE7F3', ink: '#BE185D' },
-  12: { bg: '#DC2626', tint: '#FEE2E2', ink: '#B91C1C' },
+const CARD_THEMES: Record<
+  number,
+  { bg: string; tint: string; ink: string; selectedInk?: string }
+> = {
+  // Exact hues sampled from the physical Flip 7 deck (DE/Kosmos edition)
+  0: { bg: '#D62872', tint: '#FCE7F3', ink: '#9D174D' }, // Magenta / Pink
+  1: { bg: '#9B868C', tint: '#F3EFF0', ink: '#5E4D52' }, // Warm Taupe / Mauve
+  2: {
+    bg: '#B8CC2A',
+    tint: '#F7FAD9',
+    ink: '#5E6B0A',
+    selectedInk: '#2F3605',
+  }, // Chartreuse / Lime-Yellow
+  3: { bg: '#D13D5D', tint: '#FDE8ED', ink: '#9A1E3A' }, // Berry Red-Pink
+  4: { bg: '#3AA7B3', tint: '#E3F5F7', ink: '#1D6F78' }, // Turquoise / Cyan
+  5: { bg: '#49A347', tint: '#E6F6E6', ink: '#286B27' }, // Leaf Green
+  6: { bg: '#933491', tint: '#F6E6F6', ink: '#641D63' }, // Purple / Plum
+  7: { bg: '#B35C6D', tint: '#F7E8EB', ink: '#7A3240' }, // Dusty Rose
+  8: {
+    bg: '#8CC15C',
+    tint: '#EEF7E5',
+    ink: '#466E22',
+    selectedInk: '#1F360B',
+  }, // Light Spring Green
+  9: { bg: '#E87E2C', tint: '#FDEFE3', ink: '#A64D0F' }, // Orange
+  10: { bg: '#C9242E', tint: '#FDE7E8', ink: '#8E151C' }, // Red
+  11: { bg: '#5D8ED6', tint: '#E8F0FC', ink: '#2F5CA0' }, // Cornflower Blue
+  12: { bg: '#6E626A', tint: '#EFECEE', ink: '#463D43' }, // Warm Charcoal / Slate
 };
 
 interface FlipCardButtonProps {
@@ -31,7 +45,9 @@ export function FlipCardButton({
   onClick,
 }: FlipCardButtonProps) {
   const { t } = useI18n();
-  const theme = CARD_THEMES[value] ?? CARD_THEMES[3];
+  const theme = CARD_THEMES[value] ?? CARD_THEMES[4];
+  const selectedTextColor = theme.selectedInk ?? '#FFFFFF';
+  const useLightText = selectedTextColor === '#FFFFFF';
 
   return (
     <button
@@ -61,7 +77,7 @@ export function FlipCardButton({
         {/* Top-left corner index */}
         <span
           className="absolute top-[2px] left-[4px] text-[9px] font-black leading-none tabular-nums"
-          style={{ color: selected ? '#FFFFFF' : theme.ink }}
+          style={{ color: selected ? selectedTextColor : theme.ink }}
         >
           {value}
         </span>
@@ -70,8 +86,9 @@ export function FlipCardButton({
         <span
           className="text-2xl font-black leading-none tabular-nums"
           style={{
-            color: selected ? '#FFFFFF' : theme.ink,
-            textShadow: selected ? '0 1.5px 0 rgba(0,0,0,0.28)' : 'none',
+            color: selected ? selectedTextColor : theme.ink,
+            textShadow:
+              selected && useLightText ? '0 1.5px 0 rgba(0,0,0,0.28)' : 'none',
           }}
         >
           {value}
@@ -80,7 +97,7 @@ export function FlipCardButton({
         {/* Bottom-right corner index */}
         <span
           className="absolute bottom-[2px] right-[4px] text-[9px] font-black leading-none tabular-nums rotate-180"
-          style={{ color: selected ? '#FFFFFF' : theme.ink }}
+          style={{ color: selected ? selectedTextColor : theme.ink }}
         >
           {value}
         </span>

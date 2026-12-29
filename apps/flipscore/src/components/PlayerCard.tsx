@@ -27,11 +27,13 @@ export function PlayerCard({
     100,
     Math.round((player.score / targetScore) * 100)
   );
+  const remaining = Math.max(0, targetScore - player.score);
   const projectedScore = player.score + (breakdown?.total ?? 0);
   const projectedProgress = Math.min(
     100,
     Math.round((projectedScore / targetScore) * 100)
   );
+  const projectedReachesTarget = projectedScore >= targetScore;
 
   return (
     <button
@@ -93,11 +95,24 @@ export function PlayerCard({
             />
           </div>
 
-          <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-[#0F766E]/75">
-            <span>{t.playerCard.progressToTarget(progress, targetScore)}</span>
+          <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-[#0F766E]/75 tabular-nums">
+            <span className={remaining === 0 ? 'text-[#B45309]' : ''}>
+              {remaining === 0
+                ? t.playerCard.targetReached
+                : t.playerCard.remainingToTarget(remaining)}
+            </span>
             {hasEntry && breakdown && breakdown.total > 0 && (
-              <span className="text-[#0F766E] tabular-nums">
-                → {projectedScore}
+              <span
+                className={
+                  projectedReachesTarget
+                    ? 'text-[#B45309] font-extrabold'
+                    : 'text-[#0F766E]'
+                }
+              >
+                →{' '}
+                {projectedReachesTarget && remaining > 0
+                  ? `${projectedScore} · ${t.playerCard.projectedTarget}`
+                  : projectedScore}
               </span>
             )}
           </div>

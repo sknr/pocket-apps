@@ -67,7 +67,9 @@ export interface Translations {
   };
   playerCard: {
     leaderTitle: string;
-    progressToTarget: (percent: number, target: number) => string;
+    remainingToTarget: (remaining: number) => string;
+    targetReached: string;
+    projectedTarget: string;
   };
   cardPicker: {
     sheetAria: (name: string, round: number) => string;
@@ -177,7 +179,9 @@ const de: Translations = {
   },
   playerCard: {
     leaderTitle: 'Führend',
-    progressToTarget: (percent, target) => `${percent}% bis ${target}`,
+    remainingToTarget: (remaining) => `Noch ${remaining}`,
+    targetReached: 'Ziel erreicht!',
+    projectedTarget: 'Ziel!',
   },
   cardPicker: {
     sheetAria: (name, round) => `Punkte für ${name} in Runde ${round}`,
@@ -298,7 +302,9 @@ const en: Translations = {
   },
   playerCard: {
     leaderTitle: 'Leading',
-    progressToTarget: (percent, target) => `${percent}% of ${target}`,
+    remainingToTarget: (remaining) => `${remaining} left`,
+    targetReached: 'Target reached!',
+    projectedTarget: 'Goal!',
   },
   cardPicker: {
     sheetAria: (name, round) => `Score for ${name} in round ${round}`,
