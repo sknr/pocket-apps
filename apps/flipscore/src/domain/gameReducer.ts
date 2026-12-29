@@ -4,6 +4,7 @@ import {
   PLAYER_COLORS,
   type RoundEntry,
   calculateRoundScore,
+  clampTargetScore,
   hasEntryContent,
   normalizeRoundEntry,
 } from './scoring';
@@ -277,10 +278,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'START_GAME': {
       const cleanNames = action.names.map((n) => n.trim()).filter(Boolean);
       if (cleanNames.length < 2) return state;
-      const targetScore =
-        Number.isFinite(action.targetScore) && action.targetScore > 0
-          ? Math.round(action.targetScore)
-          : DEFAULT_TARGET_SCORE;
+      const targetScore = clampTargetScore(action.targetScore);
 
       const players: Player[] = cleanNames.map((name, idx) => ({
         id: makePlayerId(idx, name),

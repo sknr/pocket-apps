@@ -14,7 +14,10 @@ import type { CompletedGame } from '../domain/gameReducer';
 import {
   DEFAULT_TARGET_SCORE,
   MAX_PLAYERS,
+  MAX_TARGET_SCORE,
+  MIN_TARGET_SCORE,
   PLAYER_COLORS,
+  clampTargetScore,
 } from '../domain/scoring';
 import { useI18n } from '../i18n/I18nContext';
 import { FamilyBoardModal } from './FamilyBoardModal';
@@ -111,15 +114,34 @@ export function SetupScreen({
       seen.add(key);
     }
 
-    onStartGame(cleaned, targetScore);
+    const rawTarget = customInput.trim()
+      ? parseInt(customInput, 10)
+      : targetScore;
+    onStartGame(cleaned, clampTargetScore(rawTarget));
   }
 
   function handleCustomTarget(value: string) {
     setCustomInput(value);
     const parsed = parseInt(value, 10);
-    if (Number.isFinite(parsed) && parsed >= 20 && parsed <= 999) {
+    if (
+      Number.isFinite(parsed) &&
+      parsed >= MIN_TARGET_SCORE &&
+      parsed <= MAX_TARGET_SCORE
+    ) {
       setTargetScore(parsed);
     }
+  }
+
+  function handleCustomTargetBlur() {
+    if (!customInput.trim()) return;
+    const parsed = parseInt(customInput, 10);
+    const clamped = clampTargetScore(parsed);
+    setTargetScore(clamped);
+    setCustomInput(
+      (TARGET_PRESETS as readonly number[]).includes(clamped)
+        ? ''
+        : String(clamped)
+    );
   }
 
   return (
@@ -304,10 +326,11 @@ export function SetupScreen({
               <input
                 type="number"
                 inputMode="numeric"
-                min={20}
-                max={999}
+                min={MIN_TARGET_SCORE}
+                max={MAX_TARGET_SCORE}
                 value={customInput}
                 onChange={(e) => handleCustomTarget(e.target.value)}
+                onBlur={handleCustomTargetBlur}
                 placeholder={String(targetScore)}
                 className="w-24 h-9 px-2.5 rounded-lg bg-[#FFF8EB] border-2 border-[#0D9488]/30 focus:border-[#0D9488] focus:outline-none text-sm font-black text-center tabular-nums"
               />

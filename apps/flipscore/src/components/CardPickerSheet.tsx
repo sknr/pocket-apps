@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from 'react';
 import { Check, RotateCcw, Skull, Sparkles, X } from 'lucide-react';
 import {
   FLIP7_CARD_COUNT,
@@ -45,6 +49,52 @@ export function CardPickerSheet({
 
   const breakdown = calculateRoundScore(entry);
   const atFlip7Limit = entry.numberCards.length >= FLIP7_CARD_COUNT;
+
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
+  const dragStartYRef = useRef(0);
+  const dragStartTimeRef = useRef(0);
+  const activePointerIdRef = useRef<number | null>(null);
+
+  function handleDragStart(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    activePointerIdRef.current = e.pointerId;
+    dragStartYRef.current = e.clientY;
+    dragStartTimeRef.current = performance.now();
+    setHasEntered(true);
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleDragMove(e: ReactPointerEvent<HTMLDivElement>) {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    const delta = e.clientY - dragStartYRef.current;
+    setDragY(Math.max(0, delta));
+  }
+
+  function handleDragEnd(e: ReactPointerEvent<HTMLDivElement>) {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    const delta = Math.max(0, e.clientY - dragStartYRef.current);
+    const elapsed = Math.max(1, performance.now() - dragStartTimeRef.current);
+    const velocity = delta / elapsed;
+    activePointerIdRef.current = null;
+    setIsDragging(false);
+
+    if (delta >= 90 || (delta >= 40 && velocity >= 0.45)) {
+      onClose();
+      return;
+    }
+    setDragY(0);
+  }
+
+  function handleDragCancel(e: ReactPointerEvent<HTMLDivElement>) {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    activePointerIdRef.current = null;
+    setIsDragging(false);
+    setDragY(0);
+  }
 
   function toggleNumberCard(num: number) {
     setEntry((prev) => {
@@ -119,47 +169,76 @@ export function CardPickerSheet({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#134E4A]/50 backdrop-blur-[2px]"
+      style={
+        dragY > 0
+          ? {
+              backgroundColor: `rgba(19, 78, 74, ${Math.max(0.1, 0.5 - dragY / 600)})`,
+            }
+          : undefined
+      }
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t.cardPicker.sheetAria(player.name, roundNumber)}
-        className="w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] animate-sheet-up flex flex-col max-h-[92dvh]"
+        onAnimationEnd={() => setHasEntered(true)}
+        style={
+          hasEntered || isDragging || dragY > 0
+            ? {
+                transform: `translateY(${dragY}px)`,
+                transition: isDragging
+                  ? 'none'
+                  : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }
+            : undefined
+        }
+        className={`w-full max-w-md bg-[#FFF8EB] rounded-t-3xl border-t-2 border-x-2 border-[#115E59] flex flex-col max-h-[92dvh] ${
+          hasEntered || isDragging || dragY > 0 ? '' : 'animate-sheet-up'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag Handle */}
-        <div className="pt-2.5 pb-1 flex justify-center shrink-0">
-          <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/30" />
-        </div>
-
-        {/* Sheet Header */}
-        <div className="px-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              className="w-9 h-9 rounded-xl border-2 border-[#115E59] flex items-center justify-center text-white font-black text-base shrink-0"
-              style={{ backgroundColor: player.color }}
-            >
-              {player.name[0]?.toUpperCase() ?? '?'}
-            </span>
-            <div className="min-w-0">
-              <h2 className="font-black text-base text-[#134E4A] truncate leading-tight">
-                {player.name}
-              </h2>
-              <p className="text-[11px] font-bold text-[#0F766E]">
-                {t.cardPicker.roundLabel(roundNumber)}
-                {isEditingHistory ? t.cardPicker.correctionSuffix : ''}
-              </p>
-            </div>
+        {/* Drag Zone (Handle + Header) */}
+        <div
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragCancel}
+          className="shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
+        >
+          {/* Drag Handle */}
+          <div className="pt-2.5 pb-1 flex justify-center">
+            <div className="w-12 h-1.5 rounded-full bg-[#0D9488]/35" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.common.close}
-            className="w-9 h-9 rounded-xl bg-white border-2 border-[#115E59]/30 flex items-center justify-center text-[#134E4A] active:scale-95 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          {/* Sheet Header */}
+          <div className="px-4 pb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="w-9 h-9 rounded-xl border-2 border-[#115E59] flex items-center justify-center text-white font-black text-base shrink-0"
+                style={{ backgroundColor: player.color }}
+              >
+                {player.name[0]?.toUpperCase() ?? '?'}
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-black text-base text-[#134E4A] truncate leading-tight">
+                  {player.name}
+                </h2>
+                <p className="text-[11px] font-bold text-[#0F766E]">
+                  {t.cardPicker.roundLabel(roundNumber)}
+                  {isEditingHistory ? t.cardPicker.correctionSuffix : ''}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="w-9 h-9 rounded-xl bg-white border-2 border-[#115E59]/30 flex items-center justify-center text-[#134E4A] active:scale-95 transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Live Total Banner */}

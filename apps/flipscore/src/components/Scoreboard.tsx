@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   CheckCircle2,
@@ -41,6 +46,14 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
   const [showBoard, setShowBoard] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({
+    top: 60,
+    right: 16,
+  });
+  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const isMenuPointerDownRef = useRef(false);
+  const pointerHandledClickRef = useRef(false);
 
   const rankedPlayers = getRankedPlayers(state);
   const roundNumber = state.rounds.length + 1;
@@ -75,6 +88,144 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
     dispatch({ type: 'PLAY_AGAIN' });
   }
 
+  const menuItems = [
+    {
+      id: 'board',
+      label: t.common.familyBoard,
+      icon: <Trophy className="w-4 h-4 text-[#CA8A04]" />,
+      disabled: false,
+      dividerBefore: false,
+      badge:
+        state.pastGames.length > 0 ? (
+          <span className="ml-auto text-[11px] font-black text-[#0F766E] tabular-nums">
+            {state.pastGames.length}
+          </span>
+        ) : null,
+      onSelect: () => {
+        setShowMenu(false);
+        setShowBoard(true);
+      },
+    },
+    {
+      id: 'undo',
+      label: t.scoreboard.undoLastRound,
+      icon: <Undo2 className="w-4 h-4 text-[#0D9488]" />,
+      disabled: state.rounds.length === 0,
+      dividerBefore: false,
+      badge: null,
+      onSelect: handleUndoRound,
+    },
+    {
+      id: 'reset',
+      label: t.scoreboard.resetScores,
+      icon: <RotateCcw className="w-4 h-4 text-[#F97316]" />,
+      disabled: false,
+      dividerBefore: false,
+      badge: null,
+      onSelect: handleResetScores,
+    },
+    {
+      id: 'players',
+      label: t.scoreboard.changePlayers,
+      icon: <Users className="w-4 h-4 text-[#EAB308]" />,
+      disabled: false,
+      dividerBefore: true,
+      badge: null,
+      onSelect: handleConfirmNewGame,
+    },
+    {
+      id: 'rules',
+      label: t.common.rules,
+      icon: <BookOpen className="w-4 h-4 text-[#0D9488]" />,
+      disabled: false,
+      dividerBefore: false,
+      badge: null,
+      onSelect: () => {
+        setShowMenu(false);
+        setShowRules(true);
+      },
+    },
+    {
+      id: 'lang',
+      label: t.common.languageLabel,
+      icon: <Globe className="w-4 h-4 text-[#0D9488]" />,
+      disabled: false,
+      dividerBefore: true,
+      badge: (
+        <span className="ml-auto text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E]">
+          {locale}
+        </span>
+      ),
+      onSelect: () => {
+        setLocale(locale === 'de' ? 'en' : 'de');
+        setShowMenu(false);
+      },
+    },
+  ];
+
+  function toggleMenu() {
+    if (showMenu) {
+      setShowMenu(false);
+      setHighlightedIndex(null);
+      return;
+    }
+    const rect = menuBtnRef.current?.getBoundingClientRect();
+    if (rect) {
+      setMenuPos({
+        top: rect.bottom + 8,
+        right: Math.max(8, window.innerWidth - rect.right),
+      });
+    }
+    setHighlightedIndex(null);
+    setShowMenu(true);
+  }
+
+  function findMenuIndexAtPoint(
+    clientX: number,
+    clientY: number
+  ): number | null {
+    const el = document
+      .elementFromPoint(clientX, clientY)
+      ?.closest<HTMLElement>('[data-menu-index]');
+    if (!el) return null;
+    const raw = el.getAttribute('data-menu-index');
+    if (raw === null) return null;
+    const idx = Number.parseInt(raw, 10);
+    if (!Number.isFinite(idx)) return null;
+    const item = menuItems[idx];
+    if (!item || item.disabled) return null;
+    return idx;
+  }
+
+  function handleMenuPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    isMenuPointerDownRef.current = true;
+    pointerHandledClickRef.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setHighlightedIndex(findMenuIndexAtPoint(e.clientX, e.clientY));
+  }
+
+  function handleMenuPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!isMenuPointerDownRef.current && e.pointerType !== 'mouse') return;
+    setHighlightedIndex(findMenuIndexAtPoint(e.clientX, e.clientY));
+  }
+
+  function handleMenuPointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!isMenuPointerDownRef.current) return;
+    isMenuPointerDownRef.current = false;
+    const idx = findMenuIndexAtPoint(e.clientX, e.clientY);
+    setHighlightedIndex(null);
+    if (idx !== null) {
+      pointerHandledClickRef.current = true;
+      menuItems[idx]?.onSelect();
+    }
+  }
+
+  function handleMenuPointerCancel() {
+    isMenuPointerDownRef.current = false;
+    setHighlightedIndex(null);
+  }
+
   return (
     <div className="min-h-dvh bg-retro-dots flex flex-col">
       {/* Sticky Header */}
@@ -106,90 +257,78 @@ export function Scoreboard({ state, dispatch }: ScoreboardProps) {
             </button>
 
             <button
+              ref={menuBtnRef}
               type="button"
-              onClick={() => setShowMenu((prev) => !prev)}
+              onClick={toggleMenu}
               aria-label={t.scoreboard.openMenuAria}
+              aria-expanded={showMenu}
+              aria-haspopup="menu"
               className="w-10 h-10 rounded-xl bg-white border-2 border-[#115E59] retro-shadow-sm flex items-center justify-center text-[#134E4A] active:translate-y-0.5 transition"
             >
               <MoreVertical className="w-5 h-5" />
             </button>
 
-            {showMenu && (
-              <>
+            {showMenu &&
+              createPortal(
                 <div
-                  className="fixed inset-0 z-20"
-                  onClick={() => setShowMenu(false)}
-                />
-                <div className="absolute right-0 top-12 z-30 w-52 bg-white rounded-2xl border-2 border-[#115E59] retro-shadow overflow-hidden py-1 animate-pop-in">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMenu(false);
-                      setShowBoard(true);
+                  className="fixed inset-0 z-40"
+                  onClick={() => {
+                    setShowMenu(false);
+                    setHighlightedIndex(null);
+                  }}
+                >
+                  <div
+                    role="menu"
+                    style={{ top: menuPos.top, right: menuPos.right }}
+                    onClick={(e) => e.stopPropagation()}
+                    onPointerDown={handleMenuPointerDown}
+                    onPointerMove={handleMenuPointerMove}
+                    onPointerUp={handleMenuPointerUp}
+                    onPointerCancel={handleMenuPointerCancel}
+                    onPointerLeave={() => {
+                      if (!isMenuPointerDownRef.current) {
+                        setHighlightedIndex(null);
+                      }
                     }}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
+                    className="fixed z-50 w-52 bg-white rounded-2xl border-2 border-[#115E59] retro-shadow overflow-hidden py-1 animate-pop-in touch-none select-none"
                   >
-                    <Trophy className="w-4 h-4 text-[#CA8A04]" />
-                    {t.common.familyBoard}
-                    {state.pastGames.length > 0 && (
-                      <span className="ml-auto text-[11px] font-black text-[#0F766E] tabular-nums">
-                        {state.pastGames.length}
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={state.rounds.length === 0}
-                    onClick={handleUndoRound}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] disabled:opacity-40 flex items-center gap-2.5"
-                  >
-                    <Undo2 className="w-4 h-4 text-[#0D9488]" />
-                    {t.scoreboard.undoLastRound}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResetScores}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
-                  >
-                    <RotateCcw className="w-4 h-4 text-[#F97316]" />
-                    {t.scoreboard.resetScores}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConfirmNewGame}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5 border-t border-[#115E59]/10"
-                  >
-                    <Users className="w-4 h-4 text-[#EAB308]" />
-                    {t.scoreboard.changePlayers}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMenu(false);
-                      setShowRules(true);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5"
-                  >
-                    <BookOpen className="w-4 h-4 text-[#0D9488]" />
-                    {t.common.rules}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocale(locale === 'de' ? 'en' : 'de');
-                      setShowMenu(false);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-left text-sm font-bold text-[#134E4A] hover:bg-[#F0FDFA] flex items-center gap-2.5 border-t border-[#115E59]/10"
-                  >
-                    <Globe className="w-4 h-4 text-[#0D9488]" />
-                    {t.common.languageLabel}
-                    <span className="ml-auto text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E]">
-                      {locale}
-                    </span>
-                  </button>
-                </div>
-              </>
-            )}
+                    {menuItems.map((item, idx) => {
+                      const isHighlighted =
+                        highlightedIndex === idx && !item.disabled;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          data-menu-index={idx}
+                          disabled={item.disabled}
+                          onClick={() => {
+                            if (pointerHandledClickRef.current) {
+                              pointerHandledClickRef.current = false;
+                              return;
+                            }
+                            if (!item.disabled) item.onSelect();
+                          }}
+                          className={`w-full px-3.5 py-2.5 text-left text-sm font-bold flex items-center gap-2.5 disabled:opacity-40 transition-colors ${
+                            item.dividerBefore
+                              ? 'border-t border-[#115E59]/10'
+                              : ''
+                          } ${
+                            isHighlighted
+                              ? 'bg-[#CCFBF1] text-[#0F766E]'
+                              : 'text-[#134E4A]'
+                          }`}
+                        >
+                          {item.icon}
+                          {item.label}
+                          {item.badge}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>,
+                document.body
+              )}
           </div>
         </div>
       </header>

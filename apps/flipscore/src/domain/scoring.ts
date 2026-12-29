@@ -3,7 +3,17 @@ export const PLUS_MODIFIERS = [2, 4, 6, 8, 10] as const;
 export const FLIP7_CARD_COUNT = 7;
 export const FLIP7_BONUS_POINTS = 15;
 export const DEFAULT_TARGET_SCORE = 200;
+export const MIN_TARGET_SCORE = 100;
+export const MAX_TARGET_SCORE = 1000;
 export const MAX_PLAYERS = 18;
+
+export function clampTargetScore(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_TARGET_SCORE;
+  return Math.min(
+    MAX_TARGET_SCORE,
+    Math.max(MIN_TARGET_SCORE, Math.round(value))
+  );
+}
 
 export const PLAYER_COLORS = [
   '#0D9488', // Teal

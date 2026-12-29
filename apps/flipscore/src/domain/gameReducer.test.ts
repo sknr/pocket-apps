@@ -62,11 +62,27 @@ describe('gameReducer', () => {
     expect(getPlayerScore(state, ben.id)).toBe(0);
   });
 
+  it('clamps targetScore between 100 and 1000 on START_GAME', () => {
+    const low = gameReducer(createInitialState(), {
+      type: 'START_GAME',
+      names: ['Anna', 'Ben'],
+      targetScore: 40,
+    });
+    expect(low.targetScore).toBe(100);
+
+    const high = gameReducer(createInitialState(), {
+      type: 'START_GAME',
+      names: ['Anna', 'Ben'],
+      targetScore: 2500,
+    });
+    expect(high.targetScore).toBe(1000);
+  });
+
   it('triggers winner modal when target score is reached and supports tie detection', () => {
     let state = gameReducer(createInitialState(), {
       type: 'START_GAME',
       names: ['Anna', 'Ben'],
-      targetScore: 40,
+      targetScore: 100,
     });
     const [anna, ben] = state.players;
 
@@ -74,18 +90,7 @@ describe('gameReducer', () => {
       type: 'SET_CURRENT_ENTRY',
       playerId: anna.id,
       entry: {
-        numberCards: [10, 10],
-        plusModifiers: [],
-        hasX2: true,
-        isBust: false,
-      },
-    });
-    // Wait: duplicates are stripped -> [10] * 2 = 20. Use [10, 12] * 2 = 44.
-    state = gameReducer(state, {
-      type: 'SET_CURRENT_ENTRY',
-      playerId: anna.id,
-      entry: {
-        numberCards: [10, 12],
+        numberCards: [8, 9, 10, 11, 12],
         plusModifiers: [],
         hasX2: true,
         isBust: false,
@@ -95,7 +100,7 @@ describe('gameReducer', () => {
       type: 'SET_CURRENT_ENTRY',
       playerId: ben.id,
       entry: {
-        numberCards: [10, 12],
+        numberCards: [8, 9, 10, 11, 12],
         plusModifiers: [],
         hasX2: true,
         isBust: false,
@@ -202,7 +207,7 @@ describe('gameReducer', () => {
     let state = gameReducer(createInitialState(), {
       type: 'START_GAME',
       names: ['Anna', 'Ben'],
-      targetScore: 20,
+      targetScore: 100,
     });
     const [anna, ben] = state.players;
 
@@ -210,9 +215,9 @@ describe('gameReducer', () => {
       type: 'SET_CURRENT_ENTRY',
       playerId: anna.id,
       entry: {
-        numberCards: [12, 11],
+        numberCards: [8, 9, 10, 11, 12],
         plusModifiers: [],
-        hasX2: false,
+        hasX2: true,
         isBust: false,
       },
     });
@@ -265,8 +270,8 @@ describe('gameReducer', () => {
       wins: 1,
       gamesPlayed: 1,
       winRate: 100,
-      bestScore: 33,
-      avgScore: 33,
+      bestScore: 110,
+      avgScore: 110,
       totalBusts: 0,
     });
     expect(stats[1]).toMatchObject({
